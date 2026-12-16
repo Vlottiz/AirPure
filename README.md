@@ -38,6 +38,8 @@ Smart air filter monitor built on the **ESP32-C6** with a web dashboard served d
 | Noctua fan | +12V (yellow) / GND (black) | 12V supply / GND |
 | WiFi-reset button (optional) | — | GPIO 9 to GND (DevKit BOOT button) |
 
+Board: **ESP32-C6-DevKitC-1**. Everything except GPIO 9 is on the left header. The board's printed SDA/SCL (GPIO 23/22) are not used; the firmware uses GPIO 6/7.
+
 Tie all grounds together (12V supply, 5V source, ESP32). Never connect fan TACH or PWM to 12V.
 
 ## File Structure
