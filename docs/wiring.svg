@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" font-family="Helvetica, Arial, sans-serif">
+<rect width="1200" height="900" fill="#ffffff"/>
+<text x="40" y="48" font-size="26" text-anchor="start" font-weight="bold" fill="#111">AirPure — ESP32-C6 wiring</text>
+<text x="40" y="74" font-size="13" text-anchor="start" font-weight="normal" fill="#475569">Pin numbers match airfilter.ino (S1_RX 3, S2_RX 4, I2C_SDA 6, I2C_SCL 7, FAN_PWM 2, FAN_TACH 10, RESET_PIN 9)</text>
+<rect x="470" y="150" width="260" height="500" rx="10" fill="#eef2ff" stroke="#3730a3" stroke-width="2"/>
+<text x="600.0" y="172" font-size="15" text-anchor="middle" font-weight="bold" fill="#111">ESP32-C6</text>
+<text x="600.0" y="190" font-size="12" text-anchor="middle" font-weight="normal" fill="#475569">DevKit (board: ESP32C6 Dev Module)</text>
+<circle cx="470" cy="210" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="480" y="214" font-size="12" text-anchor="start" font-weight="bold" fill="#111">5V</text>
+<circle cx="470" cy="250" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="480" y="254" font-size="12" text-anchor="start" font-weight="bold" fill="#111">GND</text>
+<circle cx="470" cy="360" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="480" y="364" font-size="12" text-anchor="start" font-weight="bold" fill="#111">GPIO 3  (UART1 RX)</text>
+<circle cx="470" cy="560" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="480" y="564" font-size="12" text-anchor="start" font-weight="bold" fill="#111">GPIO 4  (UART2 RX)</text>
+<circle cx="730" cy="220" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="720" y="224" font-size="12" text-anchor="end" font-weight="bold" fill="#111">3V3</text>
+<circle cx="730" cy="250" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="720" y="254" font-size="12" text-anchor="end" font-weight="bold" fill="#111">GND</text>
+<circle cx="730" cy="300" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="720" y="304" font-size="12" text-anchor="end" font-weight="bold" fill="#111">GPIO 6  (SDA)</text>
+<circle cx="730" cy="330" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="720" y="334" font-size="12" text-anchor="end" font-weight="bold" fill="#111">GPIO 7  (SCL)</text>
+<circle cx="730" cy="500" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="720" y="504" font-size="12" text-anchor="end" font-weight="bold" fill="#111">GPIO 10  (TACH in)</text>
+<circle cx="730" cy="530" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="720" y="534" font-size="12" text-anchor="end" font-weight="bold" fill="#111">GPIO 2  (PWM 25 kHz)</text>
+<circle cx="730" cy="600" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="720" y="604" font-size="12" text-anchor="end" font-weight="bold" fill="#111">GPIO 9  (BOOT / reset)</text>
+<polyline points="470,210 430,210" fill="none" stroke="#d62828" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="402" y="199" width="28" height="22" rx="5" fill="#d62828"/>
+<text x="416.0" y="215" font-size="12" text-anchor="middle" font-weight="bold" fill="#fff">5V</text>
+<polyline points="470,250 430,250" fill="none" stroke="#222222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="394" y="239" width="36" height="22" rx="5" fill="#222222"/>
+<text x="412.0" y="255" font-size="12" text-anchor="middle" font-weight="bold" fill="#fff">GND</text>
+<rect x="90" y="250" width="200" height="150" rx="10" fill="#fdf4ff" stroke="#7b2cbf" stroke-width="2"/>
+<text x="190.0" y="272" font-size="15" text-anchor="middle" font-weight="bold" fill="#111">PMS7003M #1</text>
+<text x="190.0" y="290" font-size="12" text-anchor="middle" font-weight="normal" fill="#475569">PRE-HEPA (intake side)</text>
+<circle cx="290" cy="310" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="280" y="314" font-size="12" text-anchor="end" font-weight="bold" fill="#111">VCC</text>
+<circle cx="290" cy="335" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="280" y="339" font-size="12" text-anchor="end" font-weight="bold" fill="#111">GND</text>
+<circle cx="290" cy="360" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="280" y="364" font-size="12" text-anchor="end" font-weight="bold" fill="#111">TX</text>
+<circle cx="290" cy="385" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="280" y="389" font-size="12" text-anchor="end" font-weight="bold" fill="#111">RX</text>
+<polyline points="290,310 330,310" fill="none" stroke="#d62828" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="330" y="299" width="28" height="22" rx="5" fill="#d62828"/>
+<text x="344.0" y="315" font-size="12" text-anchor="middle" font-weight="bold" fill="#fff">5V</text>
+<polyline points="290,335 330,335" fill="none" stroke="#222222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="330" y="324" width="36" height="22" rx="5" fill="#222222"/>
+<text x="348.0" y="340" font-size="12" text-anchor="middle" font-weight="bold" fill="#fff">GND</text>
+<polyline points="290,360 470,360" fill="none" stroke="#7b2cbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="420" y="352" font-size="12" text-anchor="middle" font-weight="bold" fill="#7b2cbf">TX → GPIO 3</text>
+<line x1="290" y1="385" x2="312" y2="385" stroke="#9ca3af" stroke-width="2"/>
+<path d="M307,380 L317,390 M307,390 L317,380" stroke="#9ca3af" stroke-width="2"/>
+<text x="322" y="389" font-size="11" text-anchor="start" font-weight="normal" fill="#9ca3af" font-style="italic">not connected</text>
+<rect x="90" y="450" width="200" height="150" rx="10" fill="#fdf4ff" stroke="#7b2cbf" stroke-width="2"/>
+<text x="190.0" y="472" font-size="15" text-anchor="middle" font-weight="bold" fill="#111">PMS7003M #2</text>
+<text x="190.0" y="490" font-size="12" text-anchor="middle" font-weight="normal" fill="#475569">POST-HEPA (after filter)</text>
+<circle cx="290" cy="510" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="280" y="514" font-size="12" text-anchor="end" font-weight="bold" fill="#111">VCC</text>
+<circle cx="290" cy="535" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="280" y="539" font-size="12" text-anchor="end" font-weight="bold" fill="#111">GND</text>
+<circle cx="290" cy="560" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="280" y="564" font-size="12" text-anchor="end" font-weight="bold" fill="#111">TX</text>
+<circle cx="290" cy="585" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="280" y="589" font-size="12" text-anchor="end" font-weight="bold" fill="#111">RX</text>
+<polyline points="290,510 330,510" fill="none" stroke="#d62828" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="330" y="499" width="28" height="22" rx="5" fill="#d62828"/>
+<text x="344.0" y="515" font-size="12" text-anchor="middle" font-weight="bold" fill="#fff">5V</text>
+<polyline points="290,535 330,535" fill="none" stroke="#222222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="330" y="524" width="36" height="22" rx="5" fill="#222222"/>
+<text x="348.0" y="540" font-size="12" text-anchor="middle" font-weight="bold" fill="#fff">GND</text>
+<polyline points="290,560 470,560" fill="none" stroke="#7b2cbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="420" y="552" font-size="12" text-anchor="middle" font-weight="bold" fill="#7b2cbf">TX → GPIO 4</text>
+<line x1="290" y1="585" x2="312" y2="585" stroke="#9ca3af" stroke-width="2"/>
+<path d="M307,580 L317,590 M307,590 L317,580" stroke="#9ca3af" stroke-width="2"/>
+<text x="322" y="589" font-size="11" text-anchor="start" font-weight="normal" fill="#9ca3af" font-style="italic">not connected</text>
+<text x="190" y="625" font-size="11" text-anchor="middle" font-weight="normal" fill="#6b7280" font-style="italic">SET / RESET pins: leave unconnected</text>
+<rect x="910" y="170" width="200" height="190" rx="10" fill="#f0fdfa" stroke="#2a9d8f" stroke-width="2"/>
+<text x="1010.0" y="192" font-size="15" text-anchor="middle" font-weight="bold" fill="#111">BME680</text>
+<text x="1010.0" y="210" font-size="12" text-anchor="middle" font-weight="normal" fill="#475569">I²C breakout (addr 0x77)</text>
+<circle cx="910" cy="220" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="920" y="224" font-size="12" text-anchor="start" font-weight="bold" fill="#111">VIN</text>
+<circle cx="910" cy="250" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="920" y="254" font-size="12" text-anchor="start" font-weight="bold" fill="#111">GND</text>
+<circle cx="910" cy="300" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="920" y="304" font-size="12" text-anchor="start" font-weight="bold" fill="#111">SDA</text>
+<circle cx="910" cy="330" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="920" y="334" font-size="12" text-anchor="start" font-weight="bold" fill="#111">SCL</text>
+<polyline points="730,220 910,220" fill="none" stroke="#f77f00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="820" y="213" font-size="12" text-anchor="middle" font-weight="bold" fill="#f77f00">3V3</text>
+<polyline points="730,250 910,250" fill="none" stroke="#222222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="820" y="243" font-size="12" text-anchor="middle" font-weight="bold" fill="#222222">GND</text>
+<polyline points="730,300 910,300" fill="none" stroke="#2a9d8f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="820" y="293" font-size="12" text-anchor="middle" font-weight="bold" fill="#2a9d8f">SDA</text>
+<polyline points="730,330 910,330" fill="none" stroke="#0096c7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="820" y="323" font-size="12" text-anchor="middle" font-weight="bold" fill="#0096c7">SCL</text>
+<rect x="910" y="385" width="200" height="180" rx="10" fill="#fffbeb" stroke="#c99a00" stroke-width="2"/>
+<text x="1010.0" y="407" font-size="15" text-anchor="middle" font-weight="bold" fill="#111">Noctua fan</text>
+<text x="1010.0" y="425" font-size="12" text-anchor="middle" font-weight="normal" fill="#475569">NF-F12 iPPC 3000 PWM</text>
+<circle cx="910" cy="445" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="920" y="449" font-size="12" text-anchor="start" font-weight="bold" fill="#111">GND  (black)</text>
+<circle cx="910" cy="470" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="920" y="474" font-size="12" text-anchor="start" font-weight="bold" fill="#111">+12V  (yellow)</text>
+<circle cx="910" cy="500" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="920" y="504" font-size="12" text-anchor="start" font-weight="bold" fill="#111">TACH  (green)</text>
+<circle cx="910" cy="530" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+<text x="920" y="534" font-size="12" text-anchor="start" font-weight="bold" fill="#111">PWM  (blue)</text>
+<polyline points="910,445 865,445" fill="none" stroke="#222222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="829" y="434" width="36" height="22" rx="5" fill="#222222"/>
+<text x="847.0" y="450" font-size="12" text-anchor="middle" font-weight="bold" fill="#fff">GND</text>
+<polyline points="910,470 865,470" fill="none" stroke="#c99a00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="829" y="459" width="36" height="22" rx="5" fill="#c99a00"/>
+<text x="847.0" y="475" font-size="12" text-anchor="middle" font-weight="bold" fill="#111">12V</text>
+<polyline points="730,500 910,500" fill="none" stroke="#2b9348" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="850" y="518" font-size="12" text-anchor="middle" font-weight="bold" fill="#2b9348">TACH</text>
+<polyline points="730,530 910,530" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="850" y="548" font-size="12" text-anchor="middle" font-weight="bold" fill="#1d4ed8">PWM</text>
+<circle cx="770" cy="500" r="4.5" fill="#2b9348"/>
+<polyline points="770,500 770,482" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
+<rect x="763" y="452" width="14" height="30" rx="2" fill="#fff" stroke="#6b7280" stroke-width="2" stroke-dasharray="5,4"/>
+<polyline points="770,452 770,432" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>
+<rect x="752" y="421" width="36" height="22" rx="5" fill="#f77f00"/>
+<text x="770.0" y="437" font-size="12" text-anchor="middle" font-weight="bold" fill="#fff">3V3</text>
+<text x="758" y="470" font-size="11" text-anchor="end" font-weight="bold" fill="#6b7280">10k</text>
+<text x="758" y="484" font-size="10" text-anchor="end" font-weight="normal" fill="#6b7280" font-style="italic">optional</text>
+<polyline points="730,600 800,600" fill="none" stroke="#6b7280" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="800" y1="600" x2="822" y2="588" stroke="#6b7280" stroke-width="3" stroke-linecap="round"/>
+<circle cx="800" cy="600" r="4.5" fill="#6b7280"/>
+<circle cx="826" cy="600" r="4.5" fill="#6b7280"/>
+<polyline points="826,600 860,600" fill="none" stroke="#222222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="860" y="589" width="36" height="22" rx="5" fill="#222222"/>
+<text x="878.0" y="605" font-size="12" text-anchor="middle" font-weight="bold" fill="#fff">GND</text>
+<text x="813" y="625" font-size="11" text-anchor="middle" font-weight="normal" fill="#6b7280" font-style="italic">WiFi-reset button (optional)</text>
+<text x="813" y="639" font-size="11" text-anchor="middle" font-weight="normal" fill="#6b7280" font-style="italic">DevKit BOOT button already does this</text>
+<rect x="40" y="690" width="700" height="180" rx="10" fill="#fafafa" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="60" y="718" font-size="16" text-anchor="start" font-weight="bold" fill="#111">Power</text>
+<rect x="60" y="735" width="160" height="50" rx="8" fill="#fff" stroke="#c99a00" stroke-width="2"/>
+<text x="140.0" y="757" font-size="13" text-anchor="middle" font-weight="bold" fill="#111">12V DC supply</text>
+<text x="140.0" y="774" font-size="11" text-anchor="middle" font-weight="normal" fill="#475569">≥ 1 A</text>
+<polyline points="220,752 290,752" fill="none" stroke="#c99a00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="290" y="741" width="36" height="22" rx="5" fill="#c99a00"/>
+<text x="308.0" y="757" font-size="12" text-anchor="middle" font-weight="bold" fill="#111">12V</text>
+<text x="340" y="756" font-size="12" text-anchor="start" font-weight="normal" fill="#111">→ fan +12V</text>
+<polyline points="140,785 140,820 290,820" fill="none" stroke="#222222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="140" cy="820" r="4.5" fill="#222222"/>
+<rect x="290" y="809" width="36" height="22" rx="5" fill="#222222"/>
+<text x="308.0" y="825" font-size="12" text-anchor="middle" font-weight="bold" fill="#fff">GND</text>
+<rect x="470" y="735" width="250" height="50" rx="8" fill="#fff" stroke="#d62828" stroke-width="2"/>
+<text x="595.0" y="757" font-size="13" text-anchor="middle" font-weight="bold" fill="#111">5V source</text>
+<text x="595.0" y="774" font-size="11" text-anchor="middle" font-weight="normal" fill="#475569">USB-C into ESP32, or 12V→5V buck</text>
+<polyline points="595,785 595,820 560,820" fill="none" stroke="#d62828" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="532" y="809" width="28" height="22" rx="5" fill="#d62828"/>
+<text x="546.0" y="825" font-size="12" text-anchor="middle" font-weight="bold" fill="#fff">5V</text>
+<text x="595" y="850" font-size="12" text-anchor="middle" font-weight="normal" fill="#475569">ESP32 5V pin + both PMS7003M VCC</text>
+<text x="60" y="850" font-size="12" text-anchor="start" font-weight="bold" fill="#b91c1c">ALL grounds tied together</text>
+<rect x="770" y="690" width="390" height="180" rx="10" fill="#fafafa" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="790" y="718" font-size="16" text-anchor="start" font-weight="bold" fill="#111">Notes</text>
+<text x="790" y="744" font-size="12" text-anchor="start" font-weight="normal" fill="#334155">• Same-name tags are the same net (all 5V joined, etc.)</text>
+<text x="790" y="762" font-size="12" text-anchor="start" font-weight="normal" fill="#334155">• Never connect fan TACH or PWM to 12V</text>
+<text x="790" y="780" font-size="12" text-anchor="start" font-weight="normal" fill="#334155">• PMS #1 must be on the intake side, #2 after the</text>
+<text x="790" y="798" font-size="12" text-anchor="start" font-weight="normal" fill="#334155">   HEPA — swapped = negative efficiency</text>
+<text x="790" y="816" font-size="12" text-anchor="start" font-weight="normal" fill="#334155">• PMS TX is 3.3 V logic: wire straight to the ESP32</text>
+<text x="790" y="834" font-size="12" text-anchor="start" font-weight="normal" fill="#334155">• BME680 runs from the ESP32's 3V3 pin</text>
+<text x="790" y="852" font-size="12" text-anchor="start" font-weight="normal" fill="#334155">• Add the 10k tach pull-up if RPM reads jumpy</text>
+</svg>
