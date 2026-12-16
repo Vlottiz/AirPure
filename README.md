@@ -22,6 +22,24 @@ Smart air filter monitor built on the **ESP32-C6** with a web dashboard served d
 - WiFiManager for easy WiFi setup
 - PWA-ready web dashboard (installable, dark/light theme, 12/24h time)
 
+## Wiring
+
+![Wiring diagram](docs/wiring.svg)
+
+| Part | Pin | ESP32-C6 |
+|---|---|---|
+| PMS7003M #1 (pre-HEPA, intake side) | TX | GPIO 3 |
+| PMS7003M #2 (post-HEPA) | TX | GPIO 4 |
+| PMS7003M (both) | VCC / GND | 5V / GND (RX, SET, RESET unconnected) |
+| BME680 | VIN / GND | 3V3 / GND |
+| BME680 | SDA / SCL | GPIO 6 / GPIO 7 |
+| Noctua fan | PWM (blue) | GPIO 2 (25 kHz) |
+| Noctua fan | TACH (green) | GPIO 10 (optional 10k pull-up to 3V3) |
+| Noctua fan | +12V (yellow) / GND (black) | 12V supply / GND |
+| WiFi-reset button (optional) | — | GPIO 9 to GND (DevKit BOOT button) |
+
+Tie all grounds together (12V supply, 5V source, ESP32). Never connect fan TACH or PWM to 12V.
+
 ## File Structure
 ```
 airfilter.ino       — Main ESP32 firmware
