@@ -29,9 +29,9 @@ char mdnsName[32]   = "airfilter";
 // ============================================================
 // PINS
 // ============================================================
-#define S1_RX     3
+#define S1_RX     4   // pre-HEPA  sensor TX
 #define S1_TX    -1
-#define S2_RX     4
+#define S2_RX     3   // post-HEPA sensor TX
 #define S2_TX    -1
 #define I2C_SDA   6
 #define I2C_SCL   7
@@ -61,8 +61,8 @@ char mdnsName[32]   = "airfilter";
 // ============================================================
 // PMS7003
 // ============================================================
-HardwareSerial DustSerial1(1);
-HardwareSerial DustSerial2(2);
+HardwareSerial DustSerial1(2);   // pre-HEPA  on GPIO4
+HardwareSerial DustSerial2(1);   // post-HEPA on GPIO3
 
 struct PmsData {
   uint16_t pm1       = 0;

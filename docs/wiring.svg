@@ -92,8 +92,8 @@
 <rect x="714" y="693" width="36" height="22" rx="5" fill="#222222"/>
 <text x="732.0" y="709" font-size="12" text-anchor="middle" font-weight="bold" fill="#fff">GND</text>
 <rect x="90" y="160" width="240" height="155" rx="10" fill="#fdf4ff" stroke="#7b2cbf" stroke-width="2"/>
-<text x="210.0" y="182" font-size="15" text-anchor="middle" font-weight="bold" fill="#111">PMS7003M #2</text>
-<text x="210.0" y="200" font-size="12" text-anchor="middle" font-weight="normal" fill="#475569">POST-HEPA (after filter)</text>
+<text x="210.0" y="182" font-size="15" text-anchor="middle" font-weight="bold" fill="#111">PMS7003M #1</text>
+<text x="210.0" y="200" font-size="12" text-anchor="middle" font-weight="normal" fill="#475569">PRE-HEPA (intake side)</text>
 <circle cx="330" cy="222" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
 <text x="320" y="226" font-size="12" text-anchor="end" font-weight="bold" fill="#111">VCC (red)</text>
 <circle cx="330" cy="247" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
@@ -164,8 +164,8 @@
 <text x="638" y="494" font-size="11" text-anchor="end" font-weight="bold" fill="#6b7280">10k</text>
 <text x="638" y="507" font-size="10" text-anchor="end" font-weight="normal" fill="#6b7280" font-style="italic">optional</text>
 <rect x="90" y="690" width="240" height="155" rx="10" fill="#fdf4ff" stroke="#7b2cbf" stroke-width="2"/>
-<text x="210.0" y="712" font-size="15" text-anchor="middle" font-weight="bold" fill="#111">PMS7003M #1</text>
-<text x="210.0" y="730" font-size="12" text-anchor="middle" font-weight="normal" fill="#475569">PRE-HEPA (intake side)</text>
+<text x="210.0" y="712" font-size="15" text-anchor="middle" font-weight="bold" fill="#111">PMS7003M #2</text>
+<text x="210.0" y="730" font-size="12" text-anchor="middle" font-weight="normal" fill="#475569">POST-HEPA (after filter)</text>
 <circle cx="330" cy="752" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
 <text x="320" y="756" font-size="12" text-anchor="end" font-weight="bold" fill="#111">VCC (red)</text>
 <circle cx="330" cy="777" r="4" fill="#fff" stroke="#334155" stroke-width="2"/>
@@ -226,6 +226,6 @@
 <text x="790" y="1020" font-size="12" text-anchor="start" font-weight="normal" fill="#334155">• PMS #1 on the intake side, #2 after the HEPA</text>
 <text x="790" y="1037" font-size="12" text-anchor="start" font-weight="normal" fill="#334155">• Never connect fan TACH or PWM to 12V</text>
 <text x="790" y="1054" font-size="12" text-anchor="start" font-weight="normal" fill="#334155">• Add the 10k tach pull-up if RPM reads jumpy</text>
-<text x="790" y="1071" font-size="12" text-anchor="start" font-weight="normal" fill="#334155">• Keep PMS #1 TX away from fan PWM: GPIO2 sits next to</text>
+<text x="790" y="1071" font-size="12" text-anchor="start" font-weight="normal" fill="#334155">• Keep PMS #2 TX away from fan PWM: GPIO2 sits next to</text>
 <text x="790" y="1088" font-size="12" text-anchor="start" font-weight="normal" fill="#334155">  GPIO3, and 25 kHz crosstalk floods the UART with junk</text>
 </svg>

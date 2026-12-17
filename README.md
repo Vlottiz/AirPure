@@ -28,8 +28,8 @@ Smart air filter monitor built on the **ESP32-C6** with a web dashboard served d
 
 | Part | Pin | ESP32-C6 |
 |---|---|---|
-| PMS7003M #1 (pre-HEPA, intake side) | TX (yellow) | GPIO 3 |
-| PMS7003M #2 (post-HEPA) | TX (yellow) | GPIO 4 |
+| PMS7003M #1 (pre-HEPA, intake side) | TX (yellow) | GPIO 4 |
+| PMS7003M #2 (post-HEPA) | TX (yellow) | GPIO 3 |
 | PMS7003M (both) | VCC (red) / GND (black) | 5V / GND |
 | PMS7003M (both) | RX (white) | not connected |
 | BME680 | VIN / GND | 3V3 / GND |
