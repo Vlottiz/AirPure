@@ -1,12 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Air Filter</title>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#B0C4DE">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&amp;family=DM+Sans:wght@300;400;500&amp;display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
@@ -21,273 +20,695 @@
   --accent:#6aaa4e; --accent2:#c4825a; --track:#3e2d1e;
   --warn:#d4963a; --danger:#e74c3c;
 }
-html, body { background: var(--bg); margin: 0; padding: 0; min-height: 100vh; }
-body { color: var(--text); font-family: 'DM Sans', sans-serif; transition: background 0.3s, color 0.3s; }
-.dash { padding: 1.5rem; max-width: 480px; margin: 0 auto; }
-.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
-.title { font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.header-right { display: flex; align-items: center; gap: 10px; }
-.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; margin-right: 5px; animation: pulse 2s infinite; }
-.status-dot.offline { background: var(--danger); animation: none; }
-@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
-.status-label { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; }
-.toggle-pill { height: 18px; border-radius: 9px; border: 0.5px solid var(--border); background: var(--surface2); cursor: pointer; position: relative; transition: background 0.3s; flex-shrink: 0; }
-.theme-btn { width: 32px; }
-.theme-btn::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); transition: transform 0.25s, background 0.3s; }
-.dark .theme-btn::after { transform: translateX(14px); background: var(--accent); }
-.layout-btn { width: 26px; display: flex; align-items: center; justify-content: center; }
-.layout-icon { width: 14px; height: 14px; display: grid; gap: 2px; pointer-events: none; }
-.layout-icon.horiz { grid-template-columns: 1fr; grid-template-rows: repeat(3,1fr); }
-.layout-icon.vert  { grid-template-columns: repeat(3,1fr); grid-template-rows: 1fr; }
-.layout-icon span { background: var(--muted); border-radius: 1px; display: block; }
-.tabs { display: flex; gap: 4px; margin-bottom: 1.25rem; flex-wrap: wrap; }
-.tab { font-size: 11px; padding: 4px 12px; border-radius: 20px; border: 0.5px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; font-family: 'DM Mono', monospace; transition: all 0.15s; position: relative; }
-.tab.active { background: var(--text); color: var(--bg); border-color: var(--text); }
-.tab-badge { position: absolute; top: -4px; right: -4px; background: var(--danger); color: white; font-size: 9px; width: 14px; height: 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'DM Mono', monospace; }
-.tab-panel { display: none; }
-.tab-panel.active { display: block; }
-.section-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.75rem; }
-.section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--hint); font-family: 'DM Mono', monospace; }
-.section-chip { font-size: 10px; font-family: 'DM Mono', monospace; color: var(--muted); background: var(--chip-bg); border: 0.5px solid var(--border); border-radius: 20px; padding: 2px 8px; }
-.card { background: var(--surface); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; transition: background 0.3s; }
-.gauge-row { display: grid; gap: 1rem; margin-bottom: 1rem; }
-.gauge-row.horiz { grid-template-columns: 1fr 1fr; }
-.gauge-row.vert  { grid-template-columns: 1fr; }
-.gauge-card { background: var(--surface); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; align-items: center; transition: background 0.3s; position: relative; }
-.gauge-label { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--hint); margin-bottom: 0.75rem; font-family: 'DM Mono', monospace; }
-.gauge-wrap { position: relative; width: 120px; height: 70px; flex-shrink: 0; }
-.gauge-num { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); font-size: 22px; font-weight: 300; font-family: 'DM Mono', monospace; color: var(--text); white-space: nowrap; }
-.gauge-unit { font-size: 11px; color: var(--hint); margin-top: 0.35rem; font-family: 'DM Mono', monospace; }
-.gauge-sub { display: flex; gap: 12px; margin-top: 0.4rem; }
-.gauge-sub-item { text-align: center; }
-.gauge-sub-label { font-size: 9px; color: var(--hint); font-family: 'DM Mono', monospace; text-transform: uppercase; }
-.gauge-sub-val { font-size: 13px; font-family: 'DM Mono', monospace; color: var(--muted); }
-.sensor-status { position: absolute; top: 8px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-.sensor-status.bad { background: var(--danger); }
-.spike-alert { background: rgba(212,150,58,0.15); border: 1px solid var(--warn); border-radius: 8px; padding: 0.5rem 0.75rem; margin-bottom: 1rem; display: none; align-items: center; gap: 8px; }
-.spike-alert.visible { display: flex; }
-.spike-icon { font-size: 14px; }
-.spike-text { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--warn); }
-.metrics-grid { display: grid; gap: 0.75rem; margin-bottom: 1rem; }
-.metrics-grid.horiz { grid-template-columns: 1fr 1fr 1fr 1fr; }
-.metrics-grid.vert  { grid-template-columns: 1fr 1fr; }
-.metric { background: var(--surface); border-radius: 8px; padding: 0.75rem; transition: background 0.3s; }
-.metric-label { font-size: 11px; color: var(--hint); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.25rem; font-family: 'DM Mono', monospace; }
-.metric-val-row { display: flex; align-items: baseline; gap: 3px; }
-.metric-val { font-size: 18px; font-weight: 300; font-family: 'DM Mono', monospace; color: var(--text); }
-.metric-sub { font-size: 10px; color: var(--hint); font-family: 'DM Mono', monospace; }
-.eff-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem; }
-.eff-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--hint); font-family: 'DM Mono', monospace; }
-.eff-val { font-size: 18px; font-weight: 300; font-family: 'DM Mono', monospace; color: var(--text); }
-.bar-track { height: 3px; background: var(--track); border-radius: 2px; overflow: hidden; }
-.bar-fill { height: 100%; border-radius: 2px; transition: width 0.6s ease, background 0.3s; }
-.gas-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; margin-bottom: 0.75rem; }
-.gas-metric-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--hint); margin-bottom: 3px; font-family: 'DM Mono', monospace; }
-.gas-metric-val { font-size: 15px; font-weight: 300; font-family: 'DM Mono', monospace; color: var(--text); }
-.gas-metric-unit { font-size: 10px; color: var(--hint); font-family: 'DM Mono', monospace; }
-.gas-bar-row { display: flex; align-items: center; gap: 8px; }
-.gas-bar-label { font-size: 10px; color: var(--hint); font-family: 'DM Mono', monospace; min-width: 28px; }
-.gas-badge { font-size: 11px; padding: 2px 10px; border-radius: 20px; font-family: 'DM Mono', monospace; }
-.fan-speed-display { display: flex; align-items: baseline; gap: 6px; margin-bottom: 0.75rem; }
-.fan-speed-num { font-size: 32px; font-weight: 300; font-family: 'DM Mono', monospace; color: var(--text); }
-.fan-speed-unit { font-size: 13px; color: var(--hint); font-family: 'DM Mono', monospace; }
-.fan-mode { display: flex; gap: 4px; }
-.mode-btn { font-size: 11px; padding: 3px 10px; border-radius: 20px; border: 0.5px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; font-family: 'DM Mono', monospace; transition: all 0.15s; }
-.mode-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
-input[type=range] { width: 100%; accent-color: var(--accent2); }
-.graph-section { margin-bottom: 1.25rem; }
-.graph-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--hint); font-family: 'DM Mono', monospace; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; }
-.graph-legend { display: flex; gap: 10px; }
-.legend-item { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--hint); font-family: 'DM Mono', monospace; }
-.legend-dot { width: 8px; height: 2px; border-radius: 1px; }
-.graph-wrap { position: relative; height: 120px; background: var(--surface); border-radius: 8px; padding: 8px; }
-.health-row { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0; border-bottom: 0.5px solid var(--border); }
-.health-row:last-child { border-bottom: none; }
-.health-key { font-size: 11px; color: var(--hint); font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.05em; }
-.health-val { font-size: 13px; font-family: 'DM Mono', monospace; color: var(--text); }
-.health-val.warn { color: var(--warn); }
-.health-val.danger { color: var(--danger); }
-.life-bar-wrap { margin-bottom: 0.5rem; }
-.life-bar-label { display: flex; justify-content: space-between; font-size: 10px; font-family: 'DM Mono', monospace; color: var(--hint); margin-bottom: 4px; }
-.life-bar-pct { color: var(--text); font-size: 12px; }
-.action-btn { font-size: 11px; padding: 5px 14px; border-radius: 20px; border: 0.5px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; font-family: 'DM Mono', monospace; transition: all 0.2s; }
-.action-btn:hover { background: var(--surface2); }
-.action-btn.danger-btn { border-color: var(--danger); color: var(--danger); }
-.action-btn.danger-btn:hover { background: rgba(192,57,43,0.1); }
-.action-btn.primary-btn { background: var(--text); color: var(--bg); border-color: var(--text); }
-.rename-row { display: flex; gap: 8px; align-items: center; margin-top: 0.5rem; }
-.rename-input { flex: 1; background: var(--surface2); border: 0.5px solid var(--border); border-radius: 8px; padding: 6px 10px; font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text); outline: none; }
-.rename-input:focus { border-color: var(--muted); }
-.toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--text); color: var(--bg); font-size: 12px; font-family: 'DM Mono', monospace; padding: 8px 18px; border-radius: 20px; transition: transform 0.3s; z-index: 999; white-space: nowrap; }
-.toast.show { transform: translateX(-50%) translateY(0); }
-
-/* TOOLTIPS — hover on desktop, tap on mobile */
-.tip { position: relative; display: inline-flex; align-items: center; gap: 4px; }
-.tip::after {
-  content: attr(data-tip);
-  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
-  background: var(--text); color: var(--bg); font-size: 11px; font-family: 'DM Mono', monospace;
-  font-weight: 300; line-height: 1.5; padding: 8px 12px; border-radius: 8px; width: 220px;
-  white-space: normal; text-align: left; pointer-events: none; opacity: 0;
-  transition: opacity 0.2s; z-index: 100; letter-spacing: 0; text-transform: none;
+html,body{background:var(--bg);margin:0;padding:0;min-height:100vh;}
+body{color:var(--text);font-family:'DM Sans',sans-serif;transition:background 0.3s,color 0.3s;}
+.dash{padding:1.5rem;max-width:480px;margin:0 auto;}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;position:relative;}
+.header-left{display:flex;align-items:center;gap:10px;}
+.title{font-size:13px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);}
+.header-status{display:flex;align-items:center;gap:5px;}
+.header-right{display:flex;align-items:center;gap:10px;}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;flex-shrink:0;animation:pulse 2s infinite;}
+.status-dot.offline{background:var(--danger);animation:none;}
+.status-dot.ap{background:var(--warn);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.35}}
+.status-label{font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;}
+/* ── Header icon buttons ─────────────────────────────────────── */
+.hdr-btn{
+  width:30px;height:30px;border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--surface);
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  transition:background 0.2s, border-color 0.2s, opacity 0.2s ease, transform 0.2s cubic-bezier(0.34,1.4,0.64,1);
+  padding:0;
 }
-.tip::before {
-  content: ''; position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%);
-  border: 5px solid transparent; border-top-color: var(--text); opacity: 0;
-  transition: opacity 0.2s; z-index: 100; pointer-events: none;
+.hdr-btn:hover{background:var(--surface2);border-color:var(--muted);}
+.hdr-btn.hidden{opacity:0;pointer-events:none;transform:scale(0.7);}
+
+/* Layout toggle — two hollow squares that slide arrangement */
+.layout-squares{
+  position:relative;width:18px;height:18px;pointer-events:none;
+}
+.sq{
+  position:absolute;
+  width:7px;height:7px;
+  border-radius:1.5px;
+  border:1.5px solid var(--muted);
+  background:transparent;
+  transition:transform 0.3s cubic-bezier(0.34,1.4,0.64,1), opacity 0.2s;
+}
+/* horiz layout: squares side by side */
+.sq-a{ top:50%; left:0;  transform:translateY(-50%); }
+.sq-b{ top:50%; right:0; transform:translateY(-50%); }
+/* vert layout: squares stacked */
+.layout-squares.vert .sq-a{ top:0;    left:50%; transform:translate(-50%,0); }
+.layout-squares.vert .sq-b{ bottom:0; left:50%; transform:translate(-50%,0); top:auto; }
+
+/* Theme toggle — sun/moon pill */
+.theme-pill{
+  width:46px;height:26px;border-radius:13px;
+  border:1px solid var(--border);
+  background:var(--surface2);
+  cursor:pointer;
+  position:relative;
+  transition:background 0.3s, border-color 0.2s;
+  flex-shrink:0;
+  padding:0;
+}
+.theme-pill:hover{border-color:var(--muted);}
+.theme-knob{
+  position:absolute;top:3px;left:3px;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--muted);
+  transition:transform 0.28s cubic-bezier(0.34,1.4,0.64,1), background 0.3s;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;line-height:1;
+}
+.theme-knob::after{content:'☀';}
+.dark .theme-pill{background:var(--surface);}
+.dark .theme-knob{transform:translateX(20px);background:var(--accent);}
+.dark .theme-knob::after{content:'☾';}
+
+/* ── TAB NAV — with clear visual separator from content ─────── */
+.tabs-nav{margin-bottom:1.25rem;}
+.tabs-nav-label{font-size:9px;font-family:'DM Mono',monospace;color:var(--hint);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:0.5rem;padding-left:2px;}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;padding-bottom:0.9rem;border-bottom:2px solid var(--muted);}
+.tab{font-size:11px;padding:5px 13px;border-radius:20px;border:0.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'DM Mono',monospace;transition:all 0.15s;position:relative;width:100%;}
+.tab:hover{background:var(--surface2);color:var(--text);}
+.tab.active{background:var(--text);color:var(--bg);border-color:var(--text);}
+.tab-badge{position:absolute;top:-4px;right:-4px;background:var(--danger);color:white;font-size:9px;width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+.section-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.75rem;}
+.section-title{font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--hint);font-family:'DM Mono',monospace;}
+.section-chip{font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);background:var(--chip-bg);border:0.5px solid var(--border);border-radius:20px;padding:2px 8px;}
+.card{background:var(--surface);border-radius:12px;padding:1rem;margin-bottom:1rem;transition:background 0.3s;}
+.gauge-row{display:grid;gap:1rem;margin-bottom:1rem;}
+.gauge-row.horiz{grid-template-columns:1fr 1fr;}
+.gauge-row.vert{grid-template-columns:1fr;}
+
+/* ── GAUGE CARDS with cal overlay ───────────────────────────── */
+.gauge-card{background:var(--surface);border-radius:12px;padding:1rem;display:flex;flex-direction:column;align-items:center;transition:background 0.3s;position:relative;}
+.gauge-label{font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--hint);margin-bottom:0.75rem;font-family:'DM Mono',monospace;}
+.gauge-wrap{position:relative;width:120px;height:70px;flex-shrink:0;}
+.gauge-num{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:22px;font-weight:300;font-family:'DM Mono',monospace;color:var(--text);white-space:nowrap;}
+.gauge-unit{font-size:11px;color:var(--hint);margin-top:0.35rem;font-family:'DM Mono',monospace;}
+.gauge-sub{display:flex;gap:12px;margin-top:0.4rem;}
+.gauge-sub-item{text-align:center;}
+.gauge-sub-label{font-size:9px;color:var(--hint);font-family:'DM Mono',monospace;text-transform:uppercase;}
+.gauge-sub-val{font-size:13px;font-family:'DM Mono',monospace;color:var(--muted);}
+.sensor-status{position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:50%;background:var(--accent);}
+.sensor-status.bad{background:var(--danger);}
+
+/* ── CALIBRATION OVERLAY — per card, non-blocking ───────────── */
+.cal-overlay{
+  position:absolute;inset:0;border-radius:12px;
+  border:2px solid transparent;
+  z-index:5;pointer-events:none;
+  display:flex;flex-direction:column;
+  align-items:flex-end;justify-content:flex-start;
+  padding:5px 5px 0 0;
+  opacity:0;
+  transition:opacity 0.2s;
+}
+.cal-overlay.active{
+  opacity:1;
+  border-color:var(--warn);
+  animation:calFlash 1.1s ease-in-out infinite;
+}
+@keyframes calFlash{
+  0%,100%{border-color:var(--warn);opacity:1;}
+  50%{border-color:transparent;opacity:0.65;}
+}
+/* Small triangle in corner of gauge card */
+.cal-tri{
+  width:0;height:0;
+  border-left:9px solid transparent;
+  border-right:9px solid transparent;
+  border-bottom:16px solid var(--warn);
+  filter:drop-shadow(0 0 5px var(--warn));
+  position:relative;flex-shrink:0;
+}
+.cal-tri::after{
+  content:'!';
+  position:absolute;top:3px;left:-4px;
+  font-size:9px;font-weight:700;color:#111;
+  font-family:'DM Mono',monospace;
+}
+.cal-countdown{
+  font-size:9px;font-family:'DM Mono',monospace;
+  color:var(--warn);margin-top:3px;
+  font-weight:500;letter-spacing:0.04em;
+}
+
+/* Graph section cal chip — tiny triangle top-right */
+.graph-section{margin-bottom:1.25rem;position:relative;}
+.cal-graph-chip{
+  position:absolute;top:0;right:0;
+  width:0;height:0;
+  border-left:9px solid transparent;
+  border-right:9px solid transparent;
+  border-bottom:16px solid var(--warn);
+  filter:drop-shadow(0 0 4px var(--warn));
+  display:none;z-index:10;
+}
+.cal-graph-chip::after{
+  content:'!';
+  position:absolute;top:3px;left:-4px;
+  font-size:9px;font-weight:700;color:#111;
+  font-family:'DM Mono',monospace;
+}
+.cal-graph-chip.active{
+  display:block;
+  animation:calFlash 1.1s ease-in-out infinite;
+}
+/* Also flash the graph-wrap border */
+.graph-wrap.warming{
+  border:1.5px solid var(--warn);
+  animation:calFlash 1.1s ease-in-out infinite;
+}
+
+/* Warmup toast — compact, non-blocking */
+.warmup-toast{
+  position:fixed;bottom:4.5rem;right:1rem;
+  background:var(--surface);
+  border:1.5px solid var(--warn);
+  border-radius:12px;
+  padding:0.75rem 1rem;
+  display:none;align-items:center;gap:0.75rem;
+  z-index:100;max-width:220px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.2);
+  animation:calFlash 1.1s ease-in-out infinite;
+}
+.warmup-toast.active{display:flex;}
+.warmup-toast-tri{
+  width:0;height:0;flex-shrink:0;
+  border-left:10px solid transparent;
+  border-right:10px solid transparent;
+  border-bottom:18px solid var(--warn);
+  position:relative;
+}
+.warmup-toast-tri::after{
+  content:'!';position:absolute;top:4px;left:-4px;
+  font-size:10px;font-weight:700;color:#111;
+  font-family:'DM Mono',monospace;
+}
+.warmup-toast-body{display:flex;flex-direction:column;gap:2px;}
+.warmup-toast-title{font-size:11px;font-family:'DM Mono',monospace;color:var(--warn);font-weight:500;}
+.warmup-toast-secs{font-size:22px;font-weight:300;font-family:'DM Mono',monospace;color:var(--warn);}
+
+.spike-alert{border-radius:8px;padding:0.5rem 0.75rem;margin-bottom:1rem;display:none;align-items:center;gap:8px;background:rgba(212,150,58,0.15);border:1px solid var(--warn);}
+.spike-alert.visible{display:flex;}
+.spike-icon{font-size:14px;}
+.spike-text{font-size:11px;font-family:'DM Mono',monospace;color:var(--warn);}
+.metrics-grid{display:grid;gap:0.75rem;margin-bottom:1rem;}
+.metrics-grid.horiz{grid-template-columns:1fr 1fr 1fr 1fr;}
+.metrics-grid.vert{grid-template-columns:1fr 1fr;}
+.metric{background:var(--surface);border-radius:8px;padding:0.75rem;}
+.metric-label{font-size:11px;color:var(--hint);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.25rem;font-family:'DM Mono',monospace;}
+.metric-val-row{display:flex;align-items:baseline;gap:3px;}
+.metric-val{font-size:18px;font-weight:300;font-family:'DM Mono',monospace;color:var(--text);}
+.metric-sub{font-size:10px;color:var(--hint);font-family:'DM Mono',monospace;}
+.eff-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.5rem;}
+.eff-label{font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--hint);font-family:'DM Mono',monospace;}
+.eff-val{font-size:18px;font-weight:300;font-family:'DM Mono',monospace;color:var(--text);}
+.bar-track{height:3px;background:var(--track);border-radius:2px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:2px;transition:width 0.6s ease,background 0.3s;}
+/* VOC card */
+.voc-score-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;}
+.voc-score-left{display:flex;flex-direction:column;}
+.voc-score-num{font-size:36px;font-weight:300;font-family:'DM Mono',monospace;color:var(--text);line-height:1;}
+.voc-score-label{font-size:10px;color:var(--hint);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.05em;margin-top:3px;}
+.voc-badge-col{display:flex;flex-direction:column;align-items:flex-end;gap:5px;}
+.voc-badge{font-size:11px;padding:2px 10px;border-radius:20px;font-family:'DM Mono',monospace;}
+.voc-freeze-chip{font-size:10px;padding:2px 8px;border-radius:20px;background:rgba(212,150,58,0.15);border:1px solid var(--warn);color:var(--warn);display:none;cursor:default;}
+.voc-freeze-chip.visible,.voc-calib-chip.visible{display:inline-block;}
+.voc-calib-chip{font-size:10px;padding:2px 8px;border-radius:20px;background:rgba(61,107,46,0.12);border:1px solid var(--accent);color:var(--accent);display:none;cursor:default;}
+.voc-offline-chip{font-size:10px;padding:2px 8px;border-radius:20px;background:rgba(192,57,43,0.15);border:1px solid var(--danger);color:var(--danger);display:none;cursor:default;}
+.voc-offline-chip.visible{display:inline-block;}
+.voc-three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem;margin-bottom:0.75rem;}
+.voc-val-block{display:flex;flex-direction:column;}
+.voc-val-label{font-size:9px;text-transform:uppercase;letter-spacing:0.06em;color:var(--hint);margin-bottom:3px;font-family:'DM Mono',monospace;}
+.voc-val-num{font-size:15px;font-weight:300;font-family:'DM Mono',monospace;color:var(--text);}
+.voc-val-unit{font-size:10px;color:var(--hint);font-family:'DM Mono',monospace;}
+.voc-val-sub{font-size:10px;color:var(--hint);font-family:'DM Mono',monospace;margin-top:1px;}
+.voc-record-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent2);margin-left:3px;vertical-align:middle;}
+.voc-bar-row{display:flex;align-items:center;gap:8px;}
+.voc-bar-label{font-size:10px;color:var(--hint);font-family:'DM Mono',monospace;min-width:28px;}
+/* Fan */
+.fan-speed-display{display:flex;align-items:baseline;gap:6px;margin-bottom:0.5rem;}
+.fan-speed-num{font-size:32px;font-weight:300;font-family:'DM Mono',monospace;color:var(--text);}
+.fan-speed-unit{font-size:13px;color:var(--hint);font-family:'DM Mono',monospace;}
+.fan-controls{display:flex;flex-direction:column;gap:8px;}
+.fan-row{display:flex;gap:4px;align-items:center;}
+.fan-row-label{font-size:9px;font-family:'DM Mono',monospace;color:var(--hint);text-transform:uppercase;letter-spacing:0.06em;min-width:48px;}
+.mode-btn{font-size:11px;padding:3px 10px;border-radius:20px;border:0.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'DM Mono',monospace;transition:all 0.15s;}
+.mode-btn.active{background:var(--text);color:var(--bg);border-color:var(--text);}
+.perf-btn{font-size:10px;padding:3px 10px;border-radius:20px;border:0.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'DM Mono',monospace;transition:all 0.15s;}
+.perf-btn.active{background:var(--text);color:var(--bg);border-color:var(--text);}
+/* Fan auto-only controls — collapse/explode on mode switch */
+.fan-auto-controls{
+  overflow:hidden;
+  max-height:200px;
+  opacity:1;
+  transform:scaleY(1) translateY(0);
+  transform-origin:top center;
+  transition:max-height 0.35s cubic-bezier(0.4,0,0.2,1),
+             opacity 0.25s ease,
+             transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+.fan-auto-controls.hidden{
+  max-height:0;
+  opacity:0;
+  transform:scaleY(0.85) translateY(-8px);
+  pointer-events:none;
+}
+/* PM source buttons — same pill style as perf */
+.pmsrc-btn{font-size:10px;padding:3px 10px;border-radius:20px;border:0.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'DM Mono',monospace;transition:all 0.15s;}
+.pmsrc-btn.active{background:var(--text);color:var(--bg);border-color:var(--text);}
+/* Auto-track status box */
+.autotrack-box{
+  margin-top:8px;background:var(--surface2);border-radius:8px;
+  padding:0.55rem 0.75rem;display:none;
+  flex-direction:column;gap:3px;
+  border:1px solid var(--border);
+}
+.autotrack-box.visible{display:flex;}
+.autotrack-label{font-size:9px;font-family:'DM Mono',monospace;color:var(--hint);text-transform:uppercase;letter-spacing:0.06em;}
+.autotrack-val{display:flex;align-items:center;gap:6px;}
+.autotrack-num{font-size:18px;font-weight:300;font-family:'DM Mono',monospace;color:var(--text);}
+.autotrack-tag{font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);padding:1px 7px;border-radius:20px;background:var(--chip-bg);border:0.5px solid var(--border);}
+.autotrack-arrow{font-size:12px;color:var(--accent);transition:color 0.3s;}
+.autotrack-arrow.falling{color:var(--hint);}
+.autotrack-arrow.spiking{color:var(--danger);}
+/* Time range buttons */
+.range-btn{font-size:10px;padding:3px 10px;border-radius:20px;border:0.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'DM Mono',monospace;transition:all 0.15s;}
+.range-btn.active{background:var(--text);color:var(--bg);border-color:var(--text);}
+/* Graph tall mode — toggled by layout btn on graphs tab */
+.graph-wrap{transition:height 0.32s cubic-bezier(0.4,0,0.2,1);}
+.graphs-tall #gwPre,.graphs-tall #gwPost{height:200px!important;}
+.graphs-tall #gwGas,.graphs-tall #gwTH{height:220px!important;}
+.graphs-tall #gwEffT{height:190px!important;}
+.graphs-tall #gwPr{height:140px!important;}
+.graphs-tall #gwEffW{height:160px!important;}
+input[type=range]{width:100%;accent-color:var(--accent2);margin-top:4px;}
+/* Graphs */
+.graph-label{font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.35rem;display:flex;justify-content:space-between;align-items:center;}
+.graph-legend{display:flex;gap:10px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--hint);font-family:'DM Mono',monospace;}
+.legend-dot{width:8px;height:2px;border-radius:1px;}
+.graph-wrap{position:relative;height:120px;background:var(--surface);border-radius:8px;padding:8px;transition:border 0.3s;}
+.graph-meta{font-size:10px;font-family:'DM Mono',monospace;color:var(--hint);margin-bottom:0.45rem;display:flex;gap:12px;flex-wrap:wrap;}
+.graph-meta-item{display:flex;align-items:center;gap:4px;}
+.graph-meta-dot{width:6px;height:6px;border-radius:50%;background:var(--hint);flex-shrink:0;}
+/* Health */
+.health-row{display:flex;justify-content:space-between;align-items:center;padding:0.6rem 0;border-bottom:0.5px solid var(--border);}
+.health-row:last-child{border-bottom:none;}
+.health-key{font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.05em;}
+.health-val{font-size:13px;font-family:'DM Mono',monospace;color:var(--text);}
+.health-val.warn{color:var(--warn);}
+.health-val.danger{color:var(--danger);}
+.life-bar-wrap{margin-bottom:0.5rem;}
+.life-bar-label{display:flex;justify-content:space-between;font-size:10px;font-family:'DM Mono',monospace;color:var(--hint);margin-bottom:4px;}
+.life-bar-pct{color:var(--text);font-size:12px;}
+.action-btn{font-size:11px;padding:5px 14px;border-radius:20px;border:0.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'DM Mono',monospace;transition:all 0.2s;}
+.action-btn:hover{background:var(--surface2);}
+.action-btn.danger-btn{border-color:var(--danger);color:var(--danger);}
+.action-btn.danger-btn:hover{background:rgba(192,57,43,0.1);}
+.action-btn.primary-btn{background:var(--text);color:var(--bg);border-color:var(--text);}
+.action-btn.active-btn{background:var(--text);color:var(--bg);border-color:var(--text);}
+.rename-row{display:flex;gap:8px;align-items:center;margin-top:0.5rem;}
+.rename-input{flex:1;background:var(--surface2);border:0.5px solid var(--border);border-radius:8px;padding:6px 10px;font-family:'DM Mono',monospace;font-size:12px;color:var(--text);outline:none;}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--text);color:var(--bg);font-size:12px;font-family:'DM Mono',monospace;padding:8px 18px;border-radius:20px;transition:transform 0.3s;z-index:999;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ── Flower of life logo ─────────────────────────────────────── */
+.logo-svg{display:block;flex-shrink:0;}
+.logo-tab{width:20px;height:20px;color:var(--text);opacity:0.8;}
+.logo-header{width:26px;height:26px;color:var(--text);opacity:0.9;}
+.dark .logo-tab{opacity:0.75;}
+.dark .logo-header{opacity:0.85;}
+
+/* Travel mode transition frost overlay */
+.frost-overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(var(--frost-rgb,180,196,222),0.55);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.25s ease;
+}
+.dark .frost-overlay{background:rgba(47,58,71,0.65);}
+.frost-overlay.active{opacity:1;pointer-events:all;}
+.frost-label{font-size:12px;font-family:'DM Mono',monospace;color:var(--muted);letter-spacing:0.06em;}
+.frost-spinner{width:22px;height:22px;border:2px solid var(--border);border-top-color:var(--muted);border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+/* Frost connection info card */
+.frost-connect{margin-top:14px;background:rgba(0,0,0,0.12);border-radius:10px;padding:12px 16px;max-width:260px;width:100%;display:none;}
+.frost-connect.visible{display:block;}
+.frost-connect-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:0.5px solid rgba(128,128,128,0.2);}
+.frost-connect-row:last-child{border-bottom:none;}
+.frost-connect-key{font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;}
+.frost-connect-val{font-size:11px;font-family:'DM Mono',monospace;color:var(--text);font-weight:500;}
+.frost-step{font-size:10px;font-family:'DM Mono',monospace;color:var(--hint);margin-top:10px;line-height:1.7;}
+/* ── Support tab ─────────────────────────────────────────────── */
+.bmc-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:'DM Mono',monospace;font-size:12px;cursor:pointer;transition:background 0.2s;text-decoration:none;}
+.bmc-btn:hover{background:var(--track);}
+.bmc-icon{width:20px;height:20px;flex-shrink:0;}
+.bug-input{background:var(--surface2);border:0.5px solid var(--border);border-radius:8px;padding:8px 12px;font-family:'DM Mono',monospace;font-size:12px;color:var(--text);outline:none;width:100%;}
+.bug-textarea{background:var(--surface2);border:0.5px solid var(--border);border-radius:8px;padding:8px 12px;font-family:'DM Mono',monospace;font-size:12px;color:var(--text);outline:none;width:100%;min-height:100px;resize:vertical;}
+.bug-input:focus,.bug-textarea:focus{border-color:var(--muted);}
+
+/* ── TOOLTIPS ────────────────────────────────────────────────── */
+.tip{position:relative;display:inline-flex;align-items:center;gap:4px;cursor:default;}
+.tip::after{
+  content:attr(data-tip);
+  position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);
+  background:var(--text);color:var(--bg);
+  font-size:11px;font-family:'DM Mono',monospace;font-weight:300;line-height:1.5;
+  padding:8px 12px;border-radius:8px;width:230px;white-space:normal;
+  text-align:left;pointer-events:none;opacity:0;transition:opacity 0.2s;
+  z-index:200;letter-spacing:0;text-transform:none;
+}
+.tip::before{
+  content:'';position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);
+  border:5px solid transparent;border-top-color:var(--text);
+  opacity:0;transition:opacity 0.2s;z-index:200;pointer-events:none;
 }
 body.has-hover .tip:hover::after,
-body.has-hover .tip:hover::before { opacity: 1; }
-.tip.tip-open::after, .tip.tip-open::before { opacity: 1; }
-.tip-icon { font-size: 9px; color: var(--hint); font-family: 'DM Mono', monospace; border: 0.5px solid var(--hint); border-radius: 50%; width: 13px; height: 13px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; }
+body.has-hover .tip:hover::before{opacity:1;}
+.tip.tip-open::after,.tip.tip-open::before{opacity:1;}
 
-/* UNIT TOGGLE */
-.unit-toggle { font-size: 9px; font-family: 'DM Mono', monospace; padding: 2px 6px; border-radius: 10px; border: 0.5px solid var(--border); background: transparent; color: var(--hint); cursor: pointer; transition: all 0.15s; margin-top: 4px; align-self: flex-start; }
-.unit-toggle:hover { background: var(--surface2); color: var(--muted); }
-.graph-meta { font-size: 10px; font-family: 'DM Mono', monospace; color: var(--hint); margin-bottom: 0.5rem; display: flex; gap: 12px; flex-wrap: wrap; }
-.graph-meta-item { display: flex; align-items: center; gap: 4px; }
-.graph-meta-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--hint); flex-shrink: 0; }
+/* The status chips carry both their own class and .tip. Because .tip sets
+   display:inline-flex and is declared after them, it used to win on equal
+   specificity and pin every chip permanently visible regardless of state.
+   These two-class selectors outrank it, so .visible alone decides. */
+.voc-freeze-chip:not(.visible),
+.voc-calib-chip:not(.visible),
+.voc-offline-chip:not(.visible){display:none;}
+.voc-freeze-chip.visible,
+.voc-calib-chip.visible,
+.voc-offline-chip.visible{display:inline-flex;}
 
-/* ALERT LOG */
-.alert-item { padding: 0.6rem 0.75rem; border-radius: 8px; margin-bottom: 0.5rem; font-family: 'DM Mono', monospace; font-size: 11px; display: flex; gap: 10px; align-items: flex-start; }
-.alert-item.alert-warn { background: rgba(212,150,58,0.12); border-left: 2px solid var(--warn); }
-.alert-item.alert-danger { background: rgba(192,57,43,0.12); border-left: 2px solid var(--danger); }
-.alert-item.alert-info { background: rgba(61,107,46,0.12); border-left: 2px solid var(--accent); }
-.alert-time { color: var(--hint); font-size: 10px; white-space: nowrap; flex-shrink: 0; }
-.alert-msg { color: var(--text); line-height: 1.4; }
-.alert-empty { text-align: center; color: var(--hint); font-family: 'DM Mono', monospace; font-size: 11px; padding: 2rem 0; }
+.unit-toggle{font-size:9px;font-family:'DM Mono',monospace;padding:2px 6px;border-radius:10px;border:0.5px solid var(--border);background:transparent;color:var(--hint);cursor:pointer;transition:all 0.15s;margin-top:4px;align-self:flex-start;}
+.alert-item{padding:0.6rem 0.75rem;border-radius:8px;margin-bottom:0.5rem;font-family:'DM Mono',monospace;font-size:11px;display:flex;gap:10px;align-items:flex-start;}
+.alert-item.alert-warn{background:rgba(212,150,58,0.12);border-left:2px solid var(--warn);}
+.alert-item.alert-danger{background:rgba(192,57,43,0.12);border-left:2px solid var(--danger);}
+.alert-item.alert-info{background:rgba(61,107,46,0.12);border-left:2px solid var(--accent);}
+.alert-time{color:var(--hint);font-size:10px;white-space:nowrap;flex-shrink:0;}
+.alert-msg{color:var(--text);line-height:1.4;}
+.alert-empty{text-align:center;color:var(--hint);font-family:'DM Mono',monospace;font-size:11px;padding:2rem 0;}
 
-/* ADD TO HOME SCREEN BANNER */
-.a2hs-banner { background: var(--surface); border: 0.5px solid var(--border); border-radius: 12px; padding: 0.75rem 1rem; margin-bottom: 1rem; display: none; align-items: center; gap: 10px; }
-.a2hs-banner.visible { display: flex; }
-.a2hs-text { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--muted); flex: 1; }
-.a2hs-dismiss { font-size: 16px; color: var(--hint); cursor: pointer; background: none; border: none; padding: 0; }
+/* ── NETWORK TAB ─────────────────────────────────────────────── */
+.net-status-card{background:var(--surface);border-radius:12px;padding:1rem;margin-bottom:1rem;}
+.net-mode-row{display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;border-bottom:0.5px solid var(--border);}
+.net-mode-row:last-of-type{border-bottom:none;}
+.net-mode-label{font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.05em;}
+.net-mode-val{font-size:13px;font-family:'DM Mono',monospace;color:var(--text);}
+.net-mode-val.online{color:var(--accent);}
+.net-mode-val.ap{color:var(--warn);}
+.net-mode-val.travel{color:var(--accent2);}
+.travel-row{display:flex;justify-content:space-between;align-items:center;padding:0.75rem 0;border-top:0.5px solid var(--border);margin-top:0.25rem;}
+.travel-label{display:flex;flex-direction:column;gap:2px;}
+.travel-title{font-size:12px;font-family:'DM Mono',monospace;color:var(--text);}
+.travel-sub{font-size:10px;font-family:'DM Mono',monospace;color:var(--hint);}
+.switch{position:relative;width:40px;height:22px;flex-shrink:0;}
+.switch input{opacity:0;width:0;height:0;}
+.switch-slider{position:absolute;cursor:pointer;inset:0;background:var(--track);border-radius:22px;transition:0.3s;}
+.switch-slider::before{content:'';position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:white;border-radius:50%;transition:0.3s;}
+input:checked+.switch-slider{background:var(--accent2);}
+input:checked+.switch-slider::before{transform:translateX(18px);}
+/* Travel mode blocking banner */
+.travel-block{background:rgba(212,150,58,0.1);border:1px solid var(--warn);border-radius:8px;padding:0.65rem 0.9rem;font-size:11px;font-family:'DM Mono',monospace;color:var(--warn);margin-bottom:0.75rem;display:none;}
+.travel-block.visible{display:block;}
+/* Scan */
+.scan-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;}
+.scan-list{display:flex;flex-direction:column;gap:6px;}
+.scan-item{background:var(--surface2);border-radius:8px;padding:0.65rem 0.75rem;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background 0.15s;border:1px solid transparent;}
+.scan-item:hover{border-color:var(--border);}
+.scan-item.saved{border-color:rgba(61,107,46,0.5);}
+.scan-item.connected{border-color:var(--accent);background:rgba(61,107,46,0.08);}
+.scan-ssid{flex:1;font-size:12px;font-family:'DM Mono',monospace;color:var(--text);}
+.scan-badges{display:flex;align-items:center;gap:6px;}
+.scan-saved-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+.scan-lock{font-size:10px;color:var(--hint);}
+.signal-bars{display:flex;align-items:flex-end;gap:2px;height:14px;}
+.signal-bar{width:3px;border-radius:1px;background:var(--track);}
+.signal-bar.lit{background:var(--accent);}
+.scan-empty{text-align:center;color:var(--hint);font-family:'DM Mono',monospace;font-size:11px;padding:1.5rem 0;}
+.scan-scanning{text-align:center;color:var(--hint);font-family:'DM Mono',monospace;font-size:11px;padding:1.5rem 0;animation:pulse 1.5s infinite;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:none;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border-radius:16px 16px 0 0;padding:1.5rem;width:100%;max-width:480px;display:flex;flex-direction:column;gap:1rem;}
+.modal-title{font-size:13px;font-family:'DM Mono',monospace;color:var(--text);font-weight:500;}
+.modal-ssid{font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);}
+.modal-input{background:var(--surface2);border:0.5px solid var(--border);border-radius:8px;padding:10px 12px;font-family:'DM Mono',monospace;font-size:13px;color:var(--text);outline:none;width:100%;}
+.modal-input:focus{border-color:var(--muted);}
+.modal-btns{display:flex;gap:8px;}
+.modal-btns .action-btn{flex:1;text-align:center;}
+.modal-status{font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);text-align:center;min-height:16px;}
+.modal-status.error{color:var(--danger);}
+.modal-status.success{color:var(--accent);}
+.saved-net-item{display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0;border-bottom:0.5px solid var(--border);}
+.saved-net-item:last-child{border-bottom:none;}
+.saved-net-ssid{font-size:12px;font-family:'DM Mono',monospace;color:var(--text);}
+.saved-net-fail{font-size:10px;font-family:'DM Mono',monospace;color:var(--hint);}
+.saved-net-right{display:flex;align-items:center;gap:8px;}
+.forget-btn{font-size:10px;padding:2px 8px;border-radius:20px;border:0.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'DM Mono',monospace;}
+.forget-btn:hover{border-color:var(--danger);color:var(--danger);}
+
+/* AP MODE BANNER */
+.ap-banner{background:rgba(122,74,30,0.12);border:1.5px solid var(--accent2);border-radius:12px;padding:1rem;margin-bottom:1rem;display:none;}
+.ap-banner.visible{display:block;}
+.ap-banner-title{font-size:13px;font-weight:500;font-family:'DM Mono',monospace;color:var(--accent2);margin-bottom:0.5rem;display:flex;align-items:center;gap:6px;}
+.ap-banner-body{font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);line-height:1.7;}
+.ap-ssid-chip{display:inline-block;background:var(--surface2);border:0.5px solid var(--border);border-radius:6px;padding:2px 8px;font-family:'DM Mono',monospace;font-size:12px;color:var(--text);margin:2px 0;}
+.ap-step{display:flex;gap:8px;align-items:flex-start;margin-top:6px;}
+.ap-step-num{background:var(--accent2);color:var(--bg);border-radius:50%;width:16px;height:16px;font-size:9px;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;flex-shrink:0;margin-top:1px;}
+.ap-banner-actions{display:flex;gap:8px;margin-top:0.75rem;flex-wrap:wrap;}
 </style>
 </head>
 <body>
 <div class="dash" id="app">
-
-  <!-- ADD TO HOME SCREEN BANNER -->
-  <div class="a2hs-banner" id="a2hsBanner">
-    <span style="font-size:18px;">📲</span>
-    <span class="a2hs-text">Add to Home Screen for the best experience — tap your browser's share button and select "Add to Home Screen"</span>
-    <button class="a2hs-dismiss" onclick="dismissA2hs()">×</button>
-  </div>
-
   <div class="header">
-    <span class="title" id="pageTitle">Air Filter</span>
+    <div class="header-left">
+      <span class="title" id="pageTitle">Air Filter</span>
+      <div class="header-status">
+        <span class="status-dot" id="statusDot"></span>
+        <span class="status-label" id="statusLabel">connecting...</span>
+      </div>
+    </div>
+    <!-- Logo centered in header -->
+    <div style="position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;">
+      <svg style="width:38px;height:38px;color:var(--text);opacity:0.85;display:block;" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3"></circle>
+        <circle cx="50" cy="27" r="23" fill="none" stroke="currentColor" stroke-width="1.4"></circle>
+        <circle cx="70" cy="38.5" r="23" fill="none" stroke="currentColor" stroke-width="1.4"></circle>
+        <circle cx="70" cy="61.5" r="23" fill="none" stroke="currentColor" stroke-width="1.4"></circle>
+        <circle cx="50" cy="73" r="23" fill="none" stroke="currentColor" stroke-width="1.4"></circle>
+        <circle cx="30" cy="61.5" r="23" fill="none" stroke="currentColor" stroke-width="1.4"></circle>
+        <circle cx="30" cy="38.5" r="23" fill="none" stroke="currentColor" stroke-width="1.4"></circle>
+        <circle cx="50" cy="50" r="23" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+        <circle cx="50" cy="50" r="3.5" fill="currentColor"></circle>
+      </svg>
+    </div>
     <div class="header-right">
-      <span><span class="status-dot" id="statusDot"></span><span class="status-label" id="statusLabel">connecting...</span></span>
-      <button class="toggle-pill layout-btn" onclick="toggleLayout()" title="Toggle layout">
-        <div class="layout-icon horiz" id="layoutIcon"><span></span><span></span><span></span></div>
+      <button class="hdr-btn" id="layoutBtn" onclick="toggleLayout()" title="Toggle layout">
+        <div class="layout-squares" id="layoutSquares">
+          <div class="sq sq-a"></div>
+          <div class="sq sq-b"></div>
+        </div>
       </button>
-      <button class="toggle-pill theme-btn" onclick="toggleTheme()" title="Toggle theme"></button>
+      <button class="theme-pill" onclick="toggleTheme()">
+        <div class="theme-knob"></div>
+      </button>
     </div>
   </div>
 
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('dash')">Dashboard</button>
-    <button class="tab" onclick="switchTab('graphs')">Graphs</button>
-    <button class="tab" onclick="switchTab('alerts')" id="alertsTab">Alerts</button>
-    <button class="tab" onclick="switchTab('health')">Device</button>
+  <!-- TAB NAV with separator -->
+  <div class="tabs-nav">
+    <div class="tabs-nav-label">Navigate</div>
+    <div class="tabs" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
+      <button class="tab active" onclick="switchTab('dash')" style="text-align:center;">Dashboard</button>
+      <button class="tab" onclick="switchTab('graphs')" style="text-align:center;">Graphs</button>
+      <button class="tab" onclick="switchTab('alerts')" id="alertsTab" style="text-align:center;">Alerts</button>
+      <button class="tab" onclick="switchTab('network')" style="text-align:center;">Network</button>
+      <button class="tab" onclick="switchTab('health')" style="text-align:center;">Device</button>
+      <button class="tab" onclick="switchTab('support')" style="text-align:center;">Support</button>
+    </div>
   </div>
 
-  <!-- DASHBOARD TAB -->
+  <!-- AP MODE BANNER -->
+  <div class="ap-banner" id="apBanner">
+    <div class="ap-banner-title">📶 Device is in hotspot mode</div>
+    <div class="ap-banner-body">
+      Your air filter is broadcasting its own WiFi. Connect to it then come back here to join your home network.
+      <div class="ap-step"><span class="ap-step-num">1</span><span>Open WiFi settings and connect to:<br><span class="ap-ssid-chip" id="apBannerSsid">Airpure-airfilter</span>&nbsp; password: <span class="ap-ssid-chip">12345678</span></span></div>
+      <div class="ap-step"><span class="ap-step-num">2</span><span>Return here and go to the <strong>Network</strong> tab — tap Scan and select your home WiFi.</span></div>
+      <div class="ap-step"><span class="ap-step-num">3</span><span>Once connected, access the dashboard at <span class="ap-ssid-chip" id="apBannerMdns">airpure-airfilter.local</span> on your home network.</span></div>
+    </div>
+    <div class="ap-banner-actions">
+      <button class="action-btn primary-btn" onclick="switchTab('network');">Go to Network tab →</button>
+    </div>
+  </div>
+
+  <!-- ═══ DASHBOARD ═══════════════════════════════════════════ -->
   <div class="tab-panel active" id="tab-dash">
     <div class="spike-alert" id="spikeAlert">
       <span class="spike-icon">⚠</span>
-      <span class="spike-text tip" data-tip="PM2.5 has jumped more than 50 μg/m³ above the 1-minute average. Fan will ramp to maximum until levels return to normal.">PM2.5 spike detected — fan ramping up</span>
+      <span class="spike-text">PM2.5 spike detected — fan ramping up</span>
     </div>
     <div class="section-header">
-      <span class="section-title tip" data-tip="Airborne particle matter measured in micrograms per cubic meter (μg/m³). Higher values mean more particles in the air.">Particulates</span>
-      <span class="section-chip tip" data-tip="Plantower PMS7003M laser particle counters. Two sensors — one before and one after the HEPA filter.">PMS7003M × 2</span>
+      <span class="section-title tip" data-tip="Dual PMS7003M sensors measure particulates before and after the HEPA filter.">Particulates</span>
+      <span class="section-chip">PMS7003M × 2</span>
     </div>
     <div class="gauge-row horiz" id="gaugeRow">
+      <!-- Pre-filter gauge card -->
       <div class="gauge-card">
+        <div class="cal-overlay" id="cal1">
+          <div class="cal-tri"></div>
+          <span class="cal-countdown" id="calCount1"></span>
+        </div>
         <div class="sensor-status" id="s1dot"></div>
-        <div class="gauge-label tip" data-tip="PM2.5 reading BEFORE the HEPA filter — shows actual room air quality.">Pre-filter</div>
+        <div class="gauge-label tip" data-tip="Laser particle counter — a beam of light scatters off particles as air flows through. The sensor counts how many and how big.">Pre-filter</div>
         <div class="gauge-wrap">
           <svg width="120" height="70" viewBox="0 0 120 70">
-            <path d="M10,65 A55,55 0 0,1 110,65" fill="none" stroke="var(--track)" stroke-width="3" stroke-linecap="round"/>
-            <path id="arc1" d="M10,65 A55,55 0 0,1 110,65" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="173" stroke-dashoffset="173"/>
+            <path d="M10,65 A55,55 0 0,1 110,65" fill="none" stroke="var(--track)" stroke-width="3" stroke-linecap="round"></path>
+            <path id="arc1" d="M10,65 A55,55 0 0,1 110,65" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="173" stroke-dashoffset="173"></path>
           </svg>
           <div class="gauge-num" id="pm1Val">--</div>
         </div>
-        <div class="gauge-unit">μg/m³ PM2.5</div>
+        <div class="gauge-unit tip" data-tip="PM2.5 — particles 2.5 microns or smaller. The number used in most air quality reports and health guidelines.">μg/m³ PM2.5</div>
         <div class="gauge-sub">
-          <div class="gauge-sub-item"><div class="gauge-sub-label tip" data-tip="PM1.0 — ultrafine particles smaller than 1 micron.">PM1</div><div class="gauge-sub-val" id="pm1_1">--</div></div>
-          <div class="gauge-sub-item"><div class="gauge-sub-label tip" data-tip="PM10 — coarse particles smaller than 10 microns.">PM10</div><div class="gauge-sub-val" id="pm1_10">--</div></div>
+          <div class="gauge-sub-item"><div class="gauge-sub-label tip" data-tip="PM1 — ultrafine particles under 1 micron. Smoke, combustion, cooking fumes. Goes deepest into your lungs.">PM1</div><div class="gauge-sub-val" id="pm1_1">--</div></div>
+          <div class="gauge-sub-item"><div class="gauge-sub-label tip" data-tip="PM10 — particles up to 10 microns. Dust, pollen, pet dander. Visible floating in sunlight.">PM10</div><div class="gauge-sub-val" id="pm1_10">--</div></div>
         </div>
       </div>
+      <!-- Post-filter gauge card -->
       <div class="gauge-card">
+        <div class="cal-overlay" id="cal2">
+          <div class="cal-tri"></div>
+          <span class="cal-countdown" id="calCount2"></span>
+        </div>
         <div class="sensor-status" id="s2dot"></div>
-        <div class="gauge-label tip" data-tip="PM2.5 reading AFTER the HEPA filter — should be close to zero when filter is working correctly.">Post-filter</div>
+        <div class="gauge-label tip" data-tip="Same laser counter, downstream of the filter. Lower numbers here vs pre-filter = the HEPA is catching particles.">Post-filter</div>
         <div class="gauge-wrap">
           <svg width="120" height="70" viewBox="0 0 120 70">
-            <path d="M10,65 A55,55 0 0,1 110,65" fill="none" stroke="var(--track)" stroke-width="3" stroke-linecap="round"/>
-            <path id="arc2" d="M10,65 A55,55 0 0,1 110,65" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="173" stroke-dashoffset="173"/>
+            <path d="M10,65 A55,55 0 0,1 110,65" fill="none" stroke="var(--track)" stroke-width="3" stroke-linecap="round"></path>
+            <path id="arc2" d="M10,65 A55,55 0 0,1 110,65" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="173" stroke-dashoffset="173"></path>
           </svg>
           <div class="gauge-num" id="pm2Val">--</div>
         </div>
-        <div class="gauge-unit">μg/m³ PM2.5</div>
+        <div class="gauge-unit tip" data-tip="PM2.5 — particles 2.5 microns or smaller. The number used in most air quality reports and health guidelines.">μg/m³ PM2.5</div>
         <div class="gauge-sub">
-          <div class="gauge-sub-item"><div class="gauge-sub-label tip" data-tip="PM1.0 — ultrafine particles smaller than 1 micron.">PM1</div><div class="gauge-sub-val" id="pm2_1">--</div></div>
-          <div class="gauge-sub-item"><div class="gauge-sub-label tip" data-tip="PM10 — coarse particles smaller than 10 microns.">PM10</div><div class="gauge-sub-val" id="pm2_10">--</div></div>
+          <div class="gauge-sub-item"><div class="gauge-sub-label tip" data-tip="PM1 — ultrafine particles under 1 micron. Smoke, combustion, cooking fumes. Goes deepest into your lungs.">PM1</div><div class="gauge-sub-val" id="pm2_1">--</div></div>
+          <div class="gauge-sub-item"><div class="gauge-sub-label tip" data-tip="PM10 — particles up to 10 microns. Dust, pollen, pet dander. Visible floating in sunlight.">PM10</div><div class="gauge-sub-val" id="pm2_10">--</div></div>
         </div>
       </div>
     </div>
     <div class="card" style="margin-bottom:1rem;">
       <div class="eff-header">
-        <span class="eff-label tip" data-tip="How effectively the HEPA filter is removing particles. 100% means no particles passing through. Shows N/A when pre-filter reads zero.">Filter efficiency</span>
-        <span class="eff-val" id="effVal">--%</span>
+        <span class="eff-label tip" data-tip="Share of PM2.5 removed, from the pre and post filter sensors. Shows N/A when incoming air is already below 15 µg/m³ — with that little dust coming in there is nothing meaningful to measure removal against, so any number would be noise.">Filter efficiency</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="eff-trend" id="effTrend" style="display:none;font-size:10px;font-family:\'DM Mono\',monospace;">→ stable</span>
+          <span class="eff-val" id="effVal">--%</span>
+        </div>
       </div>
       <div class="bar-track"><div class="bar-fill" id="effBar" style="width:0%"></div></div>
+      <div id="effNote" style="display:none;font-size:10px;font-family:'DM Mono',monospace;color:var(--hint);margin-top:6px;line-height:1.6;"></div>
+      <div id="effTrendBar" style="display:none;margin-top:6px;font-size:10px;font-family:'DM Mono',monospace;color:var(--hint);display:flex;align-items:center;gap:6px;">
+        <span id="effTrendLabel"></span>
+      </div>
     </div>
     <div class="metrics-grid horiz" id="metricsGrid">
-      <div class="metric"><div class="metric-label tip" data-tip="Gas/VOC air quality index. 100% is excellent.">Air Quality</div><div class="metric-val-row"><span class="metric-val" id="aqVal">--</span><span class="metric-sub">%</span></div></div>
-      <div class="metric"><div class="metric-label tip" data-tip="Ambient room temperature. Tap to switch units.">Temp</div><div class="metric-val-row"><span class="metric-val" id="tempVal">--</span><span class="metric-sub" id="tempUnit">°F</span></div><button class="unit-toggle" id="unitToggleBtn" onclick="toggleUnit()">°C</button></div>
-      <div class="metric"><div class="metric-label tip" data-tip="Relative humidity. Ideal indoor range is 30-50%.">Humidity</div><div class="metric-val-row"><span class="metric-val" id="humVal">--</span><span class="metric-sub">%</span></div></div>
-      <div class="metric"><div class="metric-label tip" data-tip="Atmospheric pressure. Tap to switch units.">Pressure</div><div class="metric-val-row"><span class="metric-val" id="pressVal">--</span><span class="metric-sub" id="pressUnitLabel">hPa</span></div><button class="unit-toggle" id="pressUnitToggle" onclick="togglePressUnit()">inHg</button></div>
+      <div class="metric"><div class="metric-label tip" data-tip="Gas resistance vs 7-day baseline. 100% = same as your typical clean air. Below 80% = elevated VOCs detected.">Air Quality</div><div class="metric-val-row"><span class="metric-val" id="aqVal">--</span><span class="metric-sub">%</span></div></div>
+      <div class="metric"><div class="metric-label tip" data-tip="Temperature measured inside enclosure — may read slightly higher than room temperature due to fan/electronics heat.">Temp</div><div class="metric-val-row"><span class="metric-val" id="tempVal">--</span><span class="metric-sub" id="tempUnit">°F</span></div><button class="unit-toggle" id="unitToggleBtn" onclick="toggleUnit()">°C</button></div>
+      <div class="metric"><div class="metric-label tip" data-tip="Relative humidity from BME680. May differ slightly from ambient due to enclosure placement.">Humidity</div><div class="metric-val-row"><span class="metric-val" id="humVal">--</span><span class="metric-sub">%</span></div></div>
+      <div class="metric"><div class="metric-label tip" data-tip="Barometric pressure in hPa. Useful for weather tracking — drops often precede storms.">Pressure</div><div class="metric-val-row"><span class="metric-val" id="pressVal">--</span><span class="metric-sub" id="pressUnitLabel">hPa</span></div><button class="unit-toggle" id="pressUnitToggle" onclick="togglePressUnit()">inHg</button></div>
     </div>
     <div class="card">
-      <div class="section-header">
-        <span class="section-title tip" data-tip="Volatile Organic Compounds — gases from cleaning products, cooking, candles, etc.">Gas / VOC</span>
-        <div style="display:flex;align-items:center;gap:6px;">
-          <span class="gas-badge" id="gasBadge">--</span>
-          <span class="section-chip tip" data-tip="Bosch BME680 — measures temperature, humidity, pressure, and gas resistance.">BME680</span>
+      <div class="section-header" style="margin-bottom:0.6rem;">
+        <span class="section-title tip" data-tip="VOCs are invisible gases released by everyday things — paint, cleaning sprays, candles, cooking, new furniture, even your shampoo. Some are harmless, some aren't. The BME680 can't name what it smells, but it measures how 'loaded' the air is overall. Higher gas resistance = cleaner air. Lower = something's off-gassing nearby.">Gas / VOC</span>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+          <span class="voc-offline-chip tip" id="vocOfflineChip" data-tip="The BME680 sensor isn't responding. Check wiring on GPIO6 (SDA) and GPIO7 (SCL), and that it has 3.3V power. The device retries the connection every 30 seconds.">⚠ sensor offline</span>
+          <span class="voc-freeze-chip tip" id="vocFreezeChip" data-tip="Baseline running. If gas resistance shifts by more than 8% within an hour — cooking, cleaning, opening windows — the 7-day average stops updating until levels stabilise. This keeps one gas event from throwing off your long-term air quality reading.">⏸ baseline frozen</span>
+          <span class="voc-calib-chip tip" id="vocCalibChip" data-tip="The 7-day average needs 24 hours of stable unfrozen readings before it's reliable. Current progress shown below.">calibrating</span>
+          <span class="section-chip tip" data-tip="Bosch BME680 gas sensor measures volatile organic compounds (VOCs) via gas resistance in ohms.">BME680</span>
         </div>
       </div>
-      <div class="gas-grid">
-        <div><div class="gas-metric-label tip" data-tip="Raw gas resistance in kΩ. Higher = cleaner air.">Resistance</div><div class="gas-metric-val" id="gasRes">--</div><div class="gas-metric-unit">kΩ</div></div>
-        <div><div class="gas-metric-label tip" data-tip="The highest (cleanest) gas resistance the sensor has recorded. Represents the best air quality seen — your current reading is compared against this peak.">Baseline</div><div class="gas-metric-val" id="gasBase">--</div><div class="gas-metric-unit">kΩ</div></div>
-        <div><div class="gas-metric-label tip" data-tip="Ratio of baseline to current. Above 1.0 = more VOCs than baseline.">VOC index</div><div class="gas-metric-val" id="gasIdx">--</div><div class="gas-metric-unit">ratio</div></div>
+      <div class="voc-score-row">
+        <div class="voc-score-left">
+          <span class="voc-score-num" id="vocScoreNum">--</span>
+          <span class="voc-score-label tip" data-tip="Ratio of current gas resistance to 7-day baseline. Higher = cleaner air. Lower = more VOCs than usual.">vs 7-day avg</span>
+        </div>
+        <div class="voc-badge-col"><span class="voc-badge" id="vocBadge">poor</span></div>
       </div>
-      <div class="gas-bar-row">
-        <span class="gas-bar-label">VOC</span>
-        <div class="bar-track" style="flex:1"><div class="bar-fill" id="gasBar" style="width:0%"></div></div>
-        <span style="font-size:11px;font-family:'DM Mono',monospace;color:var(--hint);min-width:36px;text-align:right" id="gasAqPct">--%</span>
+      <div class="voc-three">
+        <div class="voc-val-block"><span class="voc-val-label tip" data-tip="Fast-moving 60s exponential average of gas resistance. Reacts quickly to air changes.">Now</span><span class="voc-val-num" id="vocFastNum">--</span><span class="voc-val-unit">kΩ</span></div>
+        <div class="voc-val-block"><span class="voc-val-label tip" data-tip="Very slow 7-day average. This is your baseline — what clean air normally smells like in this room.">7-day avg</span><span class="voc-val-num" id="vocSlowNum">--</span><span class="voc-val-unit">kΩ</span><span class="voc-val-sub" id="vocCalibSub" style="color:var(--warn)"></span></div>
+        <div class="voc-val-block"><span class="voc-val-label tip" data-tip="Highest sustained clean-air reading (held for 60+ seconds without a VOC event). Your best air quality benchmark.">Room best<span class="voc-record-dot"></span></span><span class="voc-val-num" id="vocRecordNum">--</span><span class="voc-val-unit">kΩ</span></div>
+      </div>
+      <div class="voc-bar-row">
+        <span class="voc-bar-label">VOC</span>
+        <div class="bar-track" style="flex:1"><div class="bar-fill" id="vocBar" style="width:0%"></div></div>
+        <span style="font-size:11px;font-family:'DM Mono',monospace;color:var(--hint);min-width:36px;text-align:right" id="vocBarPct">--%</span>
       </div>
     </div>
     <div class="card">
       <div class="section-header">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span class="section-title tip" data-tip="Fan speed is automatically controlled based on PM2.5, or set manually.">Fan</span>
-          <div class="fan-mode">
-            <button class="mode-btn active" id="btnAuto" onclick="setMode('auto')">auto</button>
-            <button class="mode-btn" id="btnManual" onclick="setMode('manual')">manual</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="section-title">Fan</span>
+          <div class="fan-row">
+            <button class="mode-btn active tip" id="btnAuto" onclick="setMode('auto')" data-tip="Auto mode adjusts fan speed based on particle levels. Use Performance and PM Source below to tune the response.">auto</button>
+            <button class="mode-btn tip" id="btnManual" onclick="setMode('manual')" data-tip="Manual mode — drag the slider to set fan speed directly.">manual</button>
           </div>
         </div>
-        <span class="section-chip tip" data-tip="Noctua NF-F12 iPPC 3000 PWM — 120mm fan rated for 40,000 hours.">Noctua NF-F12 iPPC</span>
+        <span class="section-chip">Noctua NF-F12 iPPC</span>
       </div>
       <div class="fan-speed-display">
         <span class="fan-speed-num" id="fanRpm">--</span>
         <span class="fan-speed-unit" id="fanUnit">%</span>
       </div>
+      <!-- Auto-only controls: collapse when manual -->
+      <div class="fan-auto-controls" id="fanAutoControls">
+        <!-- Performance mode row -->
+        <div style="margin-bottom:10px;">
+          <div style="font-size:9px;font-family:'DM Mono',monospace;color:var(--hint);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px;">Performance</div>
+          <div style="display:flex;gap:4px;">
+            <button class="perf-btn" id="btnSilent" onclick="setPerf('silent')">silent</button>
+            <button class="perf-btn active" id="btnNormal" onclick="setPerf('normal')">normal</button>
+            <button class="perf-btn" id="btnScrub" onclick="setPerf('scrub')">scrub</button>
+          </div>
+        </div>
+        <!-- PM source row -->
+        <div style="margin-bottom:8px;">
+          <div style="font-size:9px;font-family:'DM Mono',monospace;color:var(--hint);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px;">Responds to</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button class="pmsrc-btn tip" id="btnPm1" onclick="setPmSrc('pm1')" data-tip="PM1 — Smoke, cooking fumes, candles. These are the finest particles that travel deepest into your lungs. Best if you cook a lot or burn candles.">PM1</button>
+            <button class="pmsrc-btn active tip" id="btnPm25" onclick="setPmSrc('pm25')" data-tip="PM2.5 — The number your weather app shows for air quality. Used by health guidelines worldwide. Solid all-around choice for most homes.">PM2.5</button>
+            <button class="pmsrc-btn tip" id="btnPm10" onclick="setPmSrc('pm10')" data-tip="PM10 — Dust, pollen, pet dander. Bigger particles you can sometimes see floating. Good pick if allergies or dusty spaces are the main concern.">PM10</button>
+            <button class="pmsrc-btn tip" id="btnPmAuto" onclick="setPmSrc('auto')" data-tip="Smart chase — watches PM1, PM2.5, and PM10 all at once and automatically follows whichever is rising fastest right now. Good if you're not sure what you're dealing with.">auto ✦</button>
+          </div>
+        </div>
+        <!-- Auto-track live status — only visible when PM source = auto -->
+        <div class="autotrack-box" id="autotrackBox">
+          <div class="autotrack-label">Currently chasing</div>
+          <div class="autotrack-val">
+            <span class="autotrack-num" id="autotrackVal">--</span>
+            <span class="autotrack-tag" id="autotrackTag">--</span>
+            <span class="autotrack-arrow" id="autotrackArrow">↑</span>
+          </div>
+        </div>
+      </div>
       <input type="range" min="0" max="3000" step="50" value="1200" id="fanSlider" disabled oninput="onFanSlide(this.value)">
     </div>
-  </div><!-- /dash -->
+  </div>
 
-  <!-- GRAPHS TAB -->
+  <!-- ═══ GRAPHS ═══════════════════════════════════════════════ -->
   <div class="tab-panel" id="tab-graphs">
     <div style="display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;">
       <button class="action-btn" id="graphTempBtn" onclick="toggleGraphTemp()">Temp: °F</button>
@@ -295,606 +716,1435 @@ body.has-hover .tip:hover::before { opacity: 1; }
       <button class="action-btn" onclick="exportCSV()">Export CSV</button>
     </div>
     <div class="graph-section">
+      <div class="cal-graph-chip" id="calGrPre"></div>
       <div class="graph-label">
         <span>Pre-filter PM</span>
-        <div class="graph-legend">
-          <div class="legend-item"><div class="legend-dot" style="background:#3d6b2e"></div>PM1</div>
-          <div class="legend-item"><div class="legend-dot" style="background:#7a4a1e"></div>PM2.5</div>
-          <div class="legend-item"><div class="legend-dot" style="background:#a89080"></div>PM10</div>
-        </div>
+        <div class="graph-legend"><div class="legend-item"><div class="legend-dot" style="background:#3d6b2e"></div>PM1</div><div class="legend-item"><div class="legend-dot" style="background:#7a4a1e"></div>PM2.5</div><div class="legend-item"><div class="legend-dot" style="background:#a89080"></div>PM10</div></div>
       </div>
       <div class="graph-meta">
-        <div class="graph-meta-item"><div class="graph-meta-dot" style="background:#3d6b2e"></div>Updates every 30s</div>
-        <div class="graph-meta-item"><div class="graph-meta-dot"></div>Records last 3 hrs</div>
+        <div class="graph-meta-item"><div class="graph-meta-dot"></div><span id="pmPreMeta">Every 30s · last 3 hrs</span></div>
+        <div style="display:flex;align-items:center;gap:4px;margin-left:auto;">
+          <span style="font-size:9px;font-family:'DM Mono',monospace;color:var(--hint);text-transform:uppercase;letter-spacing:0.06em;">Range</span>
+          <button class="range-btn" id="rng1h" onclick="setPmRange(1)">1hr</button>
+          <button class="range-btn active" id="rng3h" onclick="setPmRange(3)">3hr</button>
+        </div>
       </div>
-      <div class="graph-wrap"><canvas id="chartPre"></canvas></div>
+      <div class="graph-wrap" id="gwPre"><canvas id="chartPre"></canvas></div>
     </div>
     <div class="graph-section">
-      <div class="graph-label">
-        <span>Post-filter PM</span>
-        <div class="graph-legend">
-          <div class="legend-item"><div class="legend-dot" style="background:#3d6b2e"></div>PM1</div>
-          <div class="legend-item"><div class="legend-dot" style="background:#7a4a1e"></div>PM2.5</div>
-          <div class="legend-item"><div class="legend-dot" style="background:#a89080"></div>PM10</div>
+      <div class="cal-graph-chip" id="calGrPost"></div>
+      <div class="graph-label"><span>Post-filter PM</span><div class="graph-legend"><div class="legend-item"><div class="legend-dot" style="background:#3d6b2e"></div>PM1</div><div class="legend-item"><div class="legend-dot" style="background:#7a4a1e"></div>PM2.5</div><div class="legend-item"><div class="legend-dot" style="background:#a89080"></div>PM10</div></div></div>
+      <div class="graph-meta"><div class="graph-meta-item"><div class="graph-meta-dot"></div><span id="pmPostMeta">Every 30s · last 3 hrs</span></div></div>
+      <div class="graph-wrap" id="gwPost"><canvas id="chartPost"></canvas></div>
+    </div>
+    <div class="graph-section">
+      <div class="cal-graph-chip" id="calGrGas"></div>
+      <div class="graph-label"><span>Gas / VOC</span><div class="graph-legend"><div class="legend-item"><div class="legend-dot" style="background:#7a4a1e"></div>Now</div><div class="legend-item"><div class="legend-dot" style="background:#3d6b2e"></div>7-day avg</div><div class="legend-item"><div class="legend-dot" style="background:rgba(212,150,58,0.5);height:8px;width:8px;border-radius:1px"></div>frozen</div></div></div>
+      <div class="graph-meta"><div class="graph-meta-item"><div class="graph-meta-dot" style="background:#7a4a1e"></div>Every 5 min · 48 hrs · amber shading = baseline frozen</div></div>
+      <div class="graph-wrap" id="gwGas" style="height:150px"><canvas id="chartGas"></canvas></div>
+    </div>
+    <div class="graph-section">
+      <div class="cal-graph-chip" id="calGrEffT"></div>
+      <div class="graph-label"><span>Filter Efficiency — Today</span></div>
+      <div class="graph-meta">
+        <div class="graph-meta-item"><div class="graph-meta-dot"></div><span id="effMeta">Every 30s · last 24 hrs</span></div>
+        <div style="display:flex;align-items:center;gap:4px;margin-left:auto;">
+          <span style="font-size:9px;font-family:'DM Mono',monospace;color:var(--hint);text-transform:uppercase;letter-spacing:0.06em;">Range</span>
+          <button class="range-btn" id="rngE6h" onclick="setEffRange(6)">6hr</button>
+          <button class="range-btn active" id="rngE24h" onclick="setEffRange(24)">24hr</button>
         </div>
       </div>
-      <div class="graph-meta">
-        <div class="graph-meta-item"><div class="graph-meta-dot" style="background:#3d6b2e"></div>Updates every 30s</div>
-        <div class="graph-meta-item"><div class="graph-meta-dot"></div>Records last 3 hrs</div>
-      </div>
-      <div class="graph-wrap"><canvas id="chartPost"></canvas></div>
+      <div class="graph-wrap" id="gwEffT" style="height:120px"><canvas id="chartEffToday"></canvas></div>
     </div>
+    <div class="graph-section">
+      <div class="cal-graph-chip" id="calGrEffW"></div>
+      <div class="graph-label"><span>Filter Efficiency — Past 7 Days</span></div>
+      <div class="graph-meta"><div class="graph-meta-item"><div class="graph-meta-dot"></div>Daily average · last 7 days</div></div>
+      <div class="graph-wrap" id="gwEffW" style="height:120px"><canvas id="chartEffWeek"></canvas></div>
+    </div>
+    <div class="graph-section">
+      <div class="cal-graph-chip" id="calGrTH"></div>
+      <div class="graph-label"><span>Temp + Humidity</span><div class="graph-legend"><div class="legend-item"><div class="legend-dot" style="background:#7a4a1e"></div>Temp</div><div class="legend-item"><div class="legend-dot" style="background:#3d6b2e"></div>Hum %</div></div></div>
+      <div class="graph-meta"><div class="graph-meta-item"><div class="graph-meta-dot"></div>Every 5 min · 48 hrs</div></div>
+      <div class="graph-wrap" id="gwTH" style="height:150px"><canvas id="chartTempHum"></canvas></div>
+    </div>
+    <div class="graph-section">
+      <div class="cal-graph-chip" id="calGrPr"></div>
+      <div class="graph-label"><span>Pressure</span></div>
+      <div class="graph-meta"><div class="graph-meta-item"><div class="graph-meta-dot"></div>Every 5 min · 48 hrs</div></div>
+      <div class="graph-wrap" id="gwPr" style="height:90px"><canvas id="chartPress"></canvas></div>
+    </div>
+  </div>
 
-    <!-- FILTER EFFICIENCY TREND -->
-    <div class="graph-section">
-      <div class="graph-label">
-        <span>Filter Efficiency — Today</span>
-      </div>
-      <div class="graph-meta">
-        <div class="graph-meta-item"><div class="graph-meta-dot" style="background:#7a4a1e"></div>Every 30s · 24 hrs · saved on device</div>
-      </div>
-      <div class="graph-wrap" style="height:120px"><canvas id="chartEffToday"></canvas></div>
-    </div>
-    <div class="graph-section">
-      <div class="graph-label">
-        <span>Filter Efficiency — Past 7 Days</span>
-      </div>
-      <div class="graph-meta">
-        <div class="graph-meta-item"><div class="graph-meta-dot" style="background:#3d6b2e"></div>Daily average · saved on device</div>
-      </div>
-      <div class="graph-wrap" style="height:120px"><canvas id="chartEffWeek"></canvas></div>
-    </div>
-
-    <div class="graph-section">
-      <div class="graph-label">
-        <span>Temp + Humidity</span>
-        <div class="graph-legend">
-          <div class="legend-item"><div class="legend-dot" style="background:#7a4a1e"></div>Temp</div>
-          <div class="legend-item"><div class="legend-dot" style="background:#3d6b2e"></div>Humidity %</div>
-        </div>
-      </div>
-      <div class="graph-meta">
-        <div class="graph-meta-item"><div class="graph-meta-dot" style="background:#7a4a1e"></div>Updates every 5 min</div>
-        <div class="graph-meta-item"><div class="graph-meta-dot"></div>Records last 48 hrs</div>
-      </div>
-      <div class="graph-wrap" style="height:160px"><canvas id="chartTempHum"></canvas></div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem;">
-      <div>
-        <div class="graph-label" style="margin-bottom:0.5rem;"><span>Gas / VOC</span></div>
-        <div class="graph-meta" style="margin-bottom:4px;">
-          <div class="graph-meta-item"><div class="graph-meta-dot" style="background:#a89080"></div>Every 5 min · 48 hrs</div>
-        </div>
-        <div class="graph-wrap" style="height:90px"><canvas id="chartGas"></canvas></div>
-      </div>
-      <div>
-        <div class="graph-label" style="margin-bottom:0.5rem;"><span>Pressure</span></div>
-        <div class="graph-meta" style="margin-bottom:4px;">
-          <div class="graph-meta-item"><div class="graph-meta-dot" style="background:#7a4a1e"></div>Every 5 min · 48 hrs</div>
-        </div>
-        <div class="graph-wrap" style="height:90px"><canvas id="chartPress"></canvas></div>
-      </div>
-    </div>
-  </div><!-- /graphs -->
-
-  <!-- ALERTS TAB -->
+  <!-- ═══ ALERTS ═══════════════════════════════════════════════ -->
   <div class="tab-panel" id="tab-alerts">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
       <span style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;">Event Log</span>
       <button class="action-btn" onclick="clearAlerts()">Clear log</button>
     </div>
     <div id="alertLog"><div class="alert-empty">No events yet — monitoring active</div></div>
-  </div><!-- /alerts -->
+  </div>
 
-  <!-- DEVICE TAB -->
+  <!-- ═══ NETWORK ═══════════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-network">
+    <div class="net-status-card">
+      <div class="net-mode-row">
+        <span class="net-mode-label">Status</span>
+        <span class="net-mode-val" id="netModeVal">--</span>
+      </div>
+      <div class="net-mode-row" id="netSsidRow" style="display:none">
+        <span class="net-mode-label">Network</span>
+        <span class="net-mode-val" id="netSsidVal">--</span>
+      </div>
+      <div class="net-mode-row" id="netIpRow">
+        <span class="net-mode-label">IP Address</span>
+        <span class="net-mode-val" id="netIpVal">--</span>
+      </div>
+      <div class="net-mode-row" id="netMdnsRow" style="display:none">
+        <span class="net-mode-label">Address</span>
+        <span class="net-mode-val" id="netMdnsVal">--</span>
+      </div>
+      <div class="net-mode-row" id="netRssiRow" style="display:none">
+        <span class="net-mode-label">Signal</span>
+        <span class="net-mode-val" id="netRssiVal">--</span>
+      </div>
+      <div class="net-mode-row" id="netClientsRow" style="display:none">
+        <span class="net-mode-label">Connected devices</span>
+        <span class="net-mode-val" id="netClientsVal">--</span>
+      </div>
+      <div class="travel-row">
+        <div class="travel-label">
+          <span class="travel-title">Travel / offline mode</span>
+          <span class="travel-sub">Boots as hotspot · ignores saved WiFi. Turning off auto-connects to known networks.</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="travelToggle" onchange="setTravelMode(this.checked)">
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- WiFi scan — blocked when travel mode on -->
+    <div class="card">
+      <div class="scan-header">
+        <span class="section-title">Available Networks</span>
+        <button class="action-btn" id="scanBtn" onclick="doScan()">Scan</button>
+      </div>
+      <div class="travel-block" id="apModeBlock" style="display:none;background:rgba(122,74,30,0.1);border-color:var(--accent2);color:var(--accent2);">
+        📶 In hotspot mode — tap Scan to find your home WiFi and connect
+      </div>
+      <div class="travel-block" id="apModeHint" style="display:none;background:rgba(122,74,30,0.1);border-color:var(--accent2);color:var(--accent2);">📶 In hotspot mode — tap Scan to find your home WiFi</div>
+      <div class="travel-block" id="wifiFailBlock" style="background:rgba(192,57,43,0.1);border-color:var(--danger);color:var(--danger);"></div>
+      <div class="travel-block" id="travelBlock">⏸ Turn off travel mode to scan for networks</div>
+      <div class="scan-list" id="scanList">
+        <div class="scan-empty">Tap Scan to find networks</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-header" style="margin-bottom:0.5rem;">
+        <span class="section-title">Saved Networks</span>
+        <span class="section-chip" id="savedCountChip">0 / 3</span>
+      </div>
+      <div id="savedList"><div style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;padding:0.5rem 0;">No saved networks</div></div>
+    </div>
+  </div>
+
+  <!-- ═══ DEVICE ════════════════════════════════════════════════ -->
   <div class="tab-panel" id="tab-health">
     <div class="card">
-      <div class="section-header">
-        <span class="section-title">Filter Life</span>
-        <span class="section-chip tip" data-tip="H13 HEPA — captures 99.95% of particles 0.3μm or larger.">HEPA H13</span>
-      </div>
+      <div class="section-header"><span class="section-title">Filter Life</span><span class="section-chip">HEPA H13</span></div>
       <div class="life-bar-wrap">
         <div class="life-bar-label"><span>Filter remaining</span><span class="life-bar-pct" id="filterPctLabel">--%</span></div>
         <div class="bar-track" style="height:6px"><div class="bar-fill" id="filterLifeBar" style="width:0%"></div></div>
       </div>
-      <div class="health-row"><span class="health-key tip" data-tip="Hours since last filter reset.">Filter runtime</span><span class="health-val" id="filterHrsVal">--</span></div>
+      <div class="health-row"><span class="health-key">Filter runtime</span><span class="health-val" id="filterHrsVal">--</span></div>
       <div class="health-row"><span class="health-key">Rated life</span><span class="health-val">8,760 hrs</span></div>
-      <div style="margin-top:0.75rem;">
-        <button class="action-btn" onclick="confirmFilterReset()">Reset filter timer</button>
-        <span style="font-size:10px;color:var(--hint);font-family:'DM Mono',monospace;margin-left:8px;">manual reset only</span>
-      </div>
+      <div style="margin-top:0.75rem;"><button class="action-btn" onclick="confirmFilterReset()">Reset filter timer</button></div>
     </div>
     <div class="card">
-      <div class="section-header">
-        <span class="section-title">Fan Life</span>
-        <span class="section-chip">NF-F12 iPPC</span>
-      </div>
+      <div class="section-header"><span class="section-title">Fan Life</span><span class="section-chip">NF-F12 iPPC</span></div>
       <div class="life-bar-wrap">
         <div class="life-bar-label"><span>Fan remaining</span><span class="life-bar-pct" id="fanPctLabel">--%</span></div>
         <div class="bar-track" style="height:6px"><div class="bar-fill" id="fanLifeBar" style="width:0%"></div></div>
       </div>
-      <div class="health-row"><span class="health-key tip" data-tip="Total cumulative fan hours. Saved every 60s.">Total runtime</span><span class="health-val" id="totalHrsVal">--</span></div>
+      <div class="health-row"><span class="health-key">Total runtime</span><span class="health-val" id="totalHrsVal">--</span></div>
       <div class="health-row"><span class="health-key">Rated life</span><span class="health-val">40,000 hrs</span></div>
     </div>
     <div class="card">
+      <div class="section-header"><span class="section-title">Sensor Warmup</span></div>
+      <p style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.75rem;">Pauses data logging for 30 seconds while sensors stabilise. Use after moving the device.</p>
+      <button class="action-btn" onclick="startWarmupUI()">Start sensor warmup</button>
+    </div>
+    <div class="card">
       <div class="section-header"><span class="section-title">Graph History</span></div>
-      <p style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.75rem;">Clear all recorded graph data. Useful when moving to a new environment.</p>
+      <p style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.75rem;">Clear all recorded graph data.</p>
       <button class="action-btn" onclick="confirmHistoryReset()">Clear graph history</button>
     </div>
     <div class="card">
-      <div class="section-header"><span class="section-title">VOC Baseline</span></div>
-      <p style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.75rem;">Reset the gas sensor baseline. Use this when moving to a new environment so the sensor relearns what clean air smells like.</p>
-      <button class="action-btn" onclick="confirmRecal()">Reset VOC baseline</button>
+      <div class="section-header"><span class="section-title">Sensor Order</span></div>
+      <div class="travel-row" style="border-top:none;margin-top:0;padding-top:0.25rem;">
+        <div class="travel-label">
+          <span class="travel-title">Swap pre / post sensors</span>
+          <span class="travel-sub" id="pmSwapSub">Pre-filter reads GPIO3 · post-filter reads GPIO4</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="pmSwapToggle" onchange="setPmSwap(this.checked)">
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+      <p style="font-size:10px;color:var(--hint);font-family:'DM Mono',monospace;line-height:1.6;margin-top:0.25rem;">Use this if the intake sensor reads lower than the one after the filter. Readings restart for a few seconds; any sensor-matching correction is carried over.</p>
     </div>
     <div class="card">
-      <div class="section-header"><span class="section-title">Connection</span></div>
+      <div class="section-header"><span class="section-title">Sensor Matching</span></div>
+      <p style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.75rem;line-height:1.6;">
+        Filter efficiency is the ratio of the two PM sensors, so any difference between them shows up as a wrong efficiency figure.
+        <strong style="color:var(--text)">Remove the filter first</strong> so both sensors breathe the same air.
+        A minute in, make some smoke near the intake — the fit needs the readings to actually vary, or it can't separate a gain from a zero offset. Takes 5 minutes.
+      </p>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:0.5px solid var(--border);">
+        <span style="font-size:10px;font-family:'DM Mono',monospace;color:var(--hint);text-transform:uppercase;letter-spacing:0.05em;">Correction</span>
+        <span style="font-size:11px;font-family:'DM Mono',monospace;color:var(--text);" id="pmGainVal">--</span>
+      </div>
+      <div id="matchStatus" style="font-size:11px;font-family:'DM Mono',monospace;color:var(--hint);margin:8px 0;min-height:16px;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="action-btn primary-btn" id="matchBtn" onclick="startMatchCal()">Run matching</button>
+        <button class="action-btn" onclick="resetMatchCal()">Clear correction</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-header"><span class="section-title">VOC Baseline</span></div>
+      <p style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.75rem;">Resets 7-day average, room record and fast EMA. Use when moving to a new environment. Full recalibration takes 24 hours.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="action-btn" onclick="confirmRecal()">Reset VOC baseline</button>
+        <button class="action-btn" onclick="confirmRecordReset()">Reset room best only</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-header"><span class="section-title">Device Info</span></div>
       <div class="health-row"><span class="health-key">Device name</span><span class="health-val" id="infoName">--</span></div>
-      <div class="health-row"><span class="health-key tip" data-tip="Local network address. Type into any browser on your WiFi.">Address</span><span class="health-val" id="infoMdns">--</span></div>
-      <div class="health-row"><span class="health-key">IP address</span><span class="health-val" id="infoIp">--</span></div>
-      <div class="health-row"><span class="health-key tip" data-tip="WiFi signal strength. -50 excellent, -70 good, below -80 may cause issues.">WiFi signal</span><span class="health-val" id="infoRssi">--</span></div>
-      <div class="health-row"><span class="health-key tip" data-tip="Time since last reboot.">Uptime</span><span class="health-val" id="infoUptime">--</span></div>
+      <div class="health-row"><span class="health-key">Uptime</span><span class="health-val" id="infoUptime">--</span></div>
+    </div>
+    <div class="card">
+      <div class="section-header"><span class="section-title">Time Format</span></div>
+      <div style="display:flex;gap:6px;margin-top:0.25rem;">
+        <button class="action-btn" id="btn12h" onclick="setTimeFormat(12)">12h</button>
+        <button class="action-btn" id="btn24h" onclick="setTimeFormat(24)">24h</button>
+      </div>
     </div>
     <div class="card">
       <div class="section-header"><span class="section-title">Rename Device</span></div>
-      <p style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.5rem;">Changes device name and login URL.</p>
+      <p style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.5rem;line-height:1.6;">Sets the dashboard address and hotspot name. Use a different name for each unit so they don't collide on the same network.</p>
       <div class="rename-row">
-        <input class="rename-input" type="text" id="renameInput" placeholder="e.g. Living Room" maxlength="31">
+        <input class="rename-input" type="text" id="renameInput" placeholder="e.g. Living Room" maxlength="31" oninput="previewRename()">
         <button class="action-btn primary-btn" onclick="doRename()">Save</button>
+      </div>
+      <div id="renamePreview" style="display:none;margin-top:8px;background:var(--surface2);border-radius:8px;padding:8px 12px;">
+        <div style="display:flex;justify-content:space-between;padding:3px 0;">
+          <span style="font-size:9px;font-family:'DM Mono',monospace;color:var(--hint);text-transform:uppercase;letter-spacing:0.05em;">Dashboard</span>
+          <span style="font-size:11px;font-family:'DM Mono',monospace;color:var(--text);" id="previewMdns">--</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:3px 0;">
+          <span style="font-size:9px;font-family:'DM Mono',monospace;color:var(--hint);text-transform:uppercase;letter-spacing:0.05em;">Hotspot</span>
+          <span style="font-size:11px;font-family:'DM Mono',monospace;color:var(--text);" id="previewSsid">--</span>
+        </div>
       </div>
       <p style="font-size:10px;color:var(--hint);font-family:'DM Mono',monospace;margin-top:6px;" id="renameHint"></p>
     </div>
-
     <div class="card">
-      <div class="section-header"><span class="section-title">WiFi</span></div>
-      <p style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.75rem;">Connect to a different WiFi network.</p>
-      <button class="action-btn" onclick="confirmWifiReset()">Change WiFi network</button>
+      <div class="section-header"><span class="section-title">OTA Update</span></div>
+      <p style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.75rem;">Update firmware or dashboard HTML without a USB cable.</p>
+      <button class="action-btn" onclick="window.open('/update','_blank')">Open OTA update page ↗</button>
     </div>
     <div class="card">
       <div class="section-header"><span class="section-title">Factory Reset</span></div>
-      <p style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.75rem;">Clears all data, WiFi credentials, runtime and device name.</p>
+      <p style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.75rem;">Clears all data, WiFi, runtime and device name.</p>
       <button class="action-btn danger-btn" onclick="confirmFactoryReset()">Factory reset</button>
     </div>
-  </div><!-- /health -->
-</div><!-- /dash -->
+  </div>
+
+  <!-- ═══ SUPPORT ══════════════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-support">
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="section-header"><span class="section-title">Support the project</span></div>
+      <p style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.85rem;line-height:1.6;">This device was hand-built. If it's been useful, a coffee helps keep the project going.</p>
+      <!-- CHANGE: replace YOURNAMEHERE with your Buy Me a Coffee username -->
+      <a class="bmc-btn" href="https://buymeacoffee.com/vlottiz" target="_blank" rel="noopener">
+        <svg class="bmc-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5 8h14l-1.5 9.5a2 2 0 01-2 1.5H8.5a2 2 0 01-2-1.5L5 8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+          <path d="M3 8h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+          <path d="M16 8V6a2 2 0 00-2-2h-4a2 2 0 00-2 2v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+          <path d="M19 8c0 0 2 1 2 3s-2 3-2 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+        </svg>
+        Buy me a coffee
+      </a>
+    </div>
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="section-header"><span class="section-title">Report a bug</span></div>
+      <p style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.85rem;line-height:1.6;">Something not working right? Describe what happened and I'll look into it.</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input class="bug-input" type="text" id="bugSubject" placeholder="Short description (e.g. Fan not responding)"/>
+        <textarea class="bug-textarea" id="bugBody" placeholder="What happened? What were you doing? Any error messages?"></textarea>
+        <input class="bug-input" type="email" id="bugEmail" placeholder="Your email (optional — for follow-up)"/>
+        <!-- CHANGE: replace YOUREMAIL@HERE.COM with your email address -->
+        <button class="action-btn primary-btn" onclick="submitBug()">Send bug report</button>
+        <div id="bugStatus" style="font-size:10px;font-family:'DM Mono',monospace;text-align:center;min-height:14px;"></div>
+      </div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;align-items:center;padding:1.5rem 1rem;gap:0.75rem;">
+      <svg style="width:72px;height:72px;color:var(--muted);opacity:0.5;" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="1" opacity="0.4"></circle>
+        <circle cx="50" cy="27" r="23" fill="none" stroke="currentColor" stroke-width="1.3"></circle>
+        <circle cx="70" cy="38.5" r="23" fill="none" stroke="currentColor" stroke-width="1.3"></circle>
+        <circle cx="70" cy="61.5" r="23" fill="none" stroke="currentColor" stroke-width="1.3"></circle>
+        <circle cx="50" cy="73" r="23" fill="none" stroke="currentColor" stroke-width="1.3"></circle>
+        <circle cx="30" cy="61.5" r="23" fill="none" stroke="currentColor" stroke-width="1.3"></circle>
+        <circle cx="30" cy="38.5" r="23" fill="none" stroke="currentColor" stroke-width="1.3"></circle>
+        <circle cx="50" cy="50" r="23" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+        <circle cx="50" cy="50" r="3" fill="currentColor"></circle>
+      </svg>
+      <span style="font-size:10px;font-family:'DM Mono',monospace;color:var(--hint);letter-spacing:0.1em;">Handmade smart air purifier</span>
+    </div>
+  </div>
+</div>
+
+<!-- Warmup toast — compact, non-blocking -->
+<div class="warmup-toast" id="warmupToast">
+  <div class="warmup-toast-tri"></div>
+  <div class="warmup-toast-body">
+    <div class="warmup-toast-title">Calibrating</div>
+    <div class="warmup-toast-secs" id="warmupToastSecs">30s</div>
+  </div>
+</div>
+
+<!-- WiFi connect modal -->
+<div class="modal-overlay" id="connectModal">
+  <div class="modal">
+    <div class="modal-title">Connect to network</div>
+    <div class="modal-ssid" id="modalSsid"></div>
+    <input class="modal-input" type="password" id="modalPass" placeholder="Password" autocomplete="new-password">
+    <div class="modal-status" id="modalStatus"></div>
+    <div class="modal-btns">
+      <button class="action-btn" onclick="closeModal()">Cancel</button>
+      <button class="action-btn primary-btn" id="modalConnectBtn" onclick="doConnect()">Connect</button>
+    </div>
+  </div>
+</div>
+
+<!-- Travel mode transition overlay -->
+<div class="frost-overlay" id="frostOverlay">
+  <div class="frost-spinner"></div>
+  <div class="frost-label" id="frostLabel">Switching mode...</div>
+  <div class="frost-connect" id="frostConnect">
+    <div class="frost-connect-row">
+      <span class="frost-connect-key">WiFi network</span>
+      <span class="frost-connect-val" id="frostSsid">Airpure-airfilter</span>
+    </div>
+    <div class="frost-connect-row">
+      <span class="frost-connect-key">Password</span>
+      <span class="frost-connect-val">12345678</span>
+    </div>
+    <div class="frost-connect-row">
+      <span class="frost-connect-key">Dashboard</span>
+      <span class="frost-connect-val">192.168.4.1</span>
+    </div>
+    <div class="frost-step">1. Connect to the WiFi network above<br>2. Open browser → 192.168.4.1<br>3. Dashboard loads automatically</div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+<!-- Chart.js from CDN — loads when online. Falls back to inline SVG renderer in AP/offline mode. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
-// ── Constants ─────────────────────────────────────────────
-const POLL_MS=1000,ARC_LEN=173,PM_MAX=150,PM_HIST=360,BME_HIST=576;
-const EFF_TODAY_MAX=288;  // 288 × 30s = 24h (reuses PM sample cadence)
-const EFF_WEEK_MAX=7;
+// ── Offline micro-chart renderer ─────────────────────────────
+// Kicks in when Chart.js CDN is unreachable (AP/travel mode).
+// Draws simple SVG line charts — no external dependency, ~3KB.
+if(typeof Chart==='undefined'){
+  window.Chart={register:()=>{}};
+  window._chartsMissing=true;
 
-// ── State ─────────────────────────────────────────────────
-let mode='auto',isDark=false,isVert=false,isCelsius=false,isInHg=false;
+  // Colour map for datasets
+  const COLOURS=['#7a4a1e','#3d6b2e','#a89080','#c4825a','#6aaa4e'];
+
+  function _svgChart(wrap, datasets, labels, opts={}){
+    if(!wrap) return;
+    wrap.innerHTML='';
+    const W=wrap.clientWidth||280, H=wrap.clientHeight||120;
+    const PAD={t:8,r:8,b:24,l:32};
+    const cW=W-PAD.l-PAD.r, cH=H-PAD.t-PAD.b;
+    if(cW<10||cH<10) return;
+
+    // flatten all values to get y range
+    const allVals=datasets.flatMap(ds=>ds.data.filter(v=>v!=null&&!isNaN(v)));
+    if(!allVals.length){ wrap.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:10px;font-family:DM Mono,monospace;color:var(--hint)">No data yet</div>'; return; }
+    const yMin=opts.yMin!==undefined?opts.yMin:Math.min(0,...allVals);
+    const yMax=opts.yMax!==undefined?opts.yMax:(Math.max(...allVals)*1.1||1);
+    const xLen=labels.length;
+
+    const xP=i=>PAD.l + (xLen>1 ? (i/(xLen-1))*cW : cW/2);
+    const yP=v=>PAD.t + cH - ((v-yMin)/(yMax-yMin))*cH;
+
+    let svg=`<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" style="display:block">`;
+
+    // Freeze shading — amber zones where vocFrozen=1
+    if(opts.frozen&&opts.frozen.length===xLen){
+      const fr=opts.frozen;
+      let i=0;
+      while(i<fr.length){
+        if(fr[i]){
+          let j=i;
+          while(j<fr.length&&fr[j]) j++;
+          const x0=xP(i)-1, x1=xP(j-1)+1;
+          svg+=`<rect x="${x0.toFixed(1)}" y="${PAD.t}" width="${Math.max(2,x1-x0).toFixed(1)}" height="${cH}" fill="rgba(212,150,58,0.18)" stroke="rgba(212,150,58,0.3)" stroke-width="0.5"/>`;
+          i=j;
+        } else { i++; }
+      }
+    }
+
+    // Grid lines (4 horizontal)
+    for(let i=0;i<=3;i++){
+      const y=PAD.t+(cH/3)*i;
+      const val=(yMax-(yMax-yMin)*(i/3)).toFixed(0);
+      svg+=`<line x1="${PAD.l}" y1="${y}" x2="${W-PAD.r}" y2="${y}" stroke="rgba(168,144,128,0.25)" stroke-width="0.5"/>`;
+      svg+=`<text x="${PAD.l-3}" y="${y+3}" text-anchor="end" font-size="8" font-family="DM Mono,monospace" fill="#a89080">${val}</text>`;
+    }
+
+    // X axis labels — show up to 5 evenly spaced
+    const step=Math.max(1,Math.floor(xLen/5));
+    for(let i=0;i<xLen;i+=step){
+      svg+=`<text x="${xP(i)}" y="${H-4}" text-anchor="middle" font-size="8" font-family="DM Mono,monospace" fill="#a89080">${labels[i]||''}</text>`;
+    }
+
+    // Dataset lines
+    datasets.forEach((ds,di)=>{
+      const col=ds.color||COLOURS[di%COLOURS.length];
+      const pts=ds.data.map((v,i)=>`${xP(i).toFixed(1)},${yP(v??yMin).toFixed(1)}`).join(' ');
+      if(pts) svg+=`<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    });
+
+    svg+='</svg>';
+    wrap.innerHTML=svg;
+  }
+
+  // Public API that render() and friends call — mirrors Chart.js object enough to not crash
+  function _makeChart(wrap, datasets, labels, opts){
+    const obj={
+      _wrap:wrap, _datasets:datasets, _labels:labels, _opts:opts,
+      data:{labels, datasets},
+      options:{scales:{x:{grid:{}},y:{grid:{}}}},
+      update(){ _svgChart(obj._wrap, obj._datasets, obj._labels, obj._opts); },
+      resize(){ _svgChart(obj._wrap, obj._datasets, obj._labels, obj._opts); }
+    };
+    // Initial draw
+    _svgChart(wrap, datasets, labels, opts);
+    return obj;
+  }
+
+  // Expose factory under window so chart init code below can call it
+  window._makeSvgChart = _makeChart;
+  window._svgChart = _svgChart;
+}
+</script>
+<script>
+const POLL_MS=1000,ARC_LEN=173,PM_MAX=150,PM_HIST=360,BME_HIST=576,EFF_TODAY_MAX=288;
+let mode='auto',perfMode='normal',pmSrc='pm25',isDark=false,isVert=false,isCelsius=false,isInHg=false;
+let timeFormat=parseInt(localStorage.getItem('afTimeFormat')||'12');
 let activeTab='dash';
-let pre_pm1=[],pre_pm25=[],pre_pm10=[],post_pm1=[],post_pm25=[],post_pm10=[],pmLabels=[],lastPmSample=0;
-let bme_temp=[],bme_hum=[],bme_press=[],bme_gas=[],bmeLabels=[],lastBmeSample=0;
-let eff_today=[],eff_today_labels=[];
-let eff_week=[],eff_week_labels=[];
-let dayBucket=[],dayBucketDate='';
-// Load week data from localStorage
-// eff history loaded from ESP32 on boot
+let pre_pm1=[],pre_pm25=[],pre_pm10=[],post_pm1=[],post_pm25=[],post_pm10=[],pmLabels=[];
+let bme_temp=[],bme_hum=[],bme_press=[],bme_gasFast=[],bme_gasSlow=[],bme_frozen=[],bmeLabels=[];
+let eff_today=[],eff_today_labels=[],eff_week=[],eff_week_labels=[];
+let lastPmSampleTs=0,lastBmeSampleTs=0;
 let alerts=[],unreadAlerts=0;
-let lastPm25=null,lastPostPm25=null,lastTemp=null,lastEff=null,lastS1ok=null,lastS2ok=null;
-let isTouch=false;
+let lastPm25=null,lastPostPm25=null,lastTemp=null,lastEff=null,lastS1ok=null,lastS2ok=null,lastFrozen=false,lastBmeOk=null;
+let isTouch=false,currentApMode=undefined,lastTravelMode=undefined;
+let connectingSsid='',connectingIdx=-1;
+let currentTravelMode=false;
 
-// ── Detect touch device ───────────────────────────────────
+// Captive portal auto-tab-switch
+(function(){
+  const p=new URLSearchParams(window.location.search);
+  if(p.get('tab')==='network')
+    window.addEventListener('DOMContentLoaded',()=>switchTab('network'),{once:true});
+})();
+
 function detectTouch(){
   isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
   if(!isTouch) document.body.classList.add('has-hover');
 }
 detectTouch();
 
-
-// ── Tooltip tap handler for mobile ───────────────────────
+// Touch tooltip handler — tap to toggle
 document.addEventListener('click',function(e){
   const tip=e.target.closest('.tip');
-  if(!isTouch) return;
-  document.querySelectorAll('.tip.tip-open').forEach(t=>{ if(t!==tip) t.classList.remove('tip-open'); });
-  if(tip) { e.stopPropagation(); tip.classList.toggle('tip-open'); }
+  // Always handle tap-to-toggle, but on desktop hover handles it via CSS
+  document.querySelectorAll('.tip.tip-open').forEach(t=>{if(t!==tip)t.classList.remove('tip-open');});
+  if(tip){e.stopPropagation();tip.classList.toggle('tip-open');}
 });
 
-// ── Dark mode — saved to localStorage ────────────────────
-function initTheme(){
-  const saved=localStorage.getItem('afDark');
-  if(saved==='1'){ isDark=true; document.body.classList.add('dark'); document.documentElement.classList.add('dark'); document.getElementById('app').classList.add('dark'); }
-}
+function fmtLocalTime(d){return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:timeFormat===12});}
+function fmtUnixTime(ts){return new Date(ts*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:timeFormat===12});}
+function setTimeFormat(fmt){timeFormat=fmt;localStorage.setItem('afTimeFormat',String(fmt));document.getElementById('btn12h').classList.toggle('active-btn',fmt===12);document.getElementById('btn24h').classList.toggle('active-btn',fmt===24);showToast(fmt===12?'12-hour time':'24-hour time');}
+function initTimeFormatBtns(){document.getElementById('btn12h').classList.toggle('active-btn',timeFormat===12);document.getElementById('btn24h').classList.toggle('active-btn',timeFormat===24);}
+
+function initTheme(){const s=localStorage.getItem('afDark');if(s==='1'){isDark=true;document.body.classList.add('dark');document.documentElement.classList.add('dark');document.getElementById('app').classList.add('dark');}}
 initTheme();
+function toggleTheme(){isDark=!isDark;['app','body','html'].forEach(id=>{const el=id==='body'?document.body:id==='html'?document.documentElement:document.getElementById(id);if(el)el.classList.toggle('dark',isDark);});localStorage.setItem('afDark',isDark?'1':'0');const g=isDark?'rgba(62,45,30,0.4)':'rgba(191,175,156,0.4)';[chartPre,chartPost,chartTempHum,chartGas,chartPress,chartEffToday,chartEffWeek].forEach(c=>{if(!c)return;c.options.scales.x.grid.color=g;c.options.scales.y.grid.color=g;c.update('none');});}
 
-function toggleTheme(){
-  isDark=!isDark;
-  ['app','body','html'].forEach(id=>{const el=id==='body'?document.body:id==='html'?document.documentElement:document.getElementById(id);if(el)el.classList.toggle('dark',isDark);});
-  localStorage.setItem('afDark',isDark?'1':'0');
-  const g=isDark?'rgba(62,45,30,0.4)':'rgba(191,175,156,0.4)';
-  [chartPre,chartPost,chartTempHum,chartGas,chartPress,chartEffToday,chartEffWeek].forEach(c=>{c.options.scales.x.grid.color=g;c.options.scales.y.grid.color=g;c.update('none');});
+// Per-tab layout state, persisted
+let isVertDash  = localStorage.getItem('afLayoutDash')==='1';
+let isVertGraph = localStorage.getItem('afLayoutGraph')==='1';
+let pmRange   = parseInt(localStorage.getItem('afPmRange')||'3');    // hours: 1 or 3
+let effRange  = parseInt(localStorage.getItem('afEffRange')||'24');   // hours: 6 or 24
+
+function applyDashLayout(){
+  document.getElementById('gaugeRow').className='gauge-row '+(isVertDash?'vert':'horiz');
+  document.getElementById('metricsGrid').className='metrics-grid '+(isVertDash?'vert':'horiz');
+}
+function applyGraphLayout(){
+  document.getElementById('tab-graphs').classList.toggle('graphs-tall',isVertGraph);
+  // Wait for CSS height transition to finish before measuring — transition is 320ms
+  setTimeout(()=>{
+    requestAnimationFrame(()=>{
+      [chartPre,chartPost,chartTempHum,chartGas,chartPress,chartEffToday,chartEffWeek]
+        .forEach(c=>{ if(c && typeof c.resize==='function') c.resize(); });
+    });
+  }, 360);
 }
 
-// ── Add to Home Screen banner ─────────────────────────────
-function initA2hs(){
-  if(!isTouch) return;
-  if(window.navigator.standalone) return;
-  if(localStorage.getItem('afA2hsDismissed')) return;
-  document.getElementById('a2hsBanner').classList.add('visible');
+function toggleLayout(){
+  if(activeTab==='graphs'){
+    isVertGraph=!isVertGraph;
+    localStorage.setItem('afLayoutGraph',isVertGraph?'1':'0');
+    document.getElementById('layoutSquares').classList.toggle('vert',isVertGraph);
+    applyGraphLayout();
+  } else {
+    isVertDash=!isVertDash;
+    localStorage.setItem('afLayoutDash',isVertDash?'1':'0');
+    document.getElementById('layoutSquares').classList.toggle('vert',isVertDash);
+    applyDashLayout();
+  }
 }
-function dismissA2hs(){
-  document.getElementById('a2hsBanner').classList.remove('visible');
-  localStorage.setItem('afA2hsDismissed','1');
+
+function setPmRange(hrs){
+  pmRange=hrs;
+  localStorage.setItem('afPmRange',String(hrs));
+  ['rng1h','rng3h'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(hrs===1?'rng1h':'rng3h').classList.add('active');
+  applyGraphRanges();
 }
-setTimeout(initA2hs,2000);
 
-// ── Layout ────────────────────────────────────────────────
-function toggleLayout(){isVert=!isVert;document.getElementById('layoutIcon').className='layout-icon '+(isVert?'vert':'horiz');document.getElementById('gaugeRow').className='gauge-row '+(isVert?'vert':'horiz');document.getElementById('metricsGrid').className='metrics-grid '+(isVert?'vert':'horiz');}
+function setEffRange(hrs){
+  effRange=hrs;
+  localStorage.setItem('afEffRange',String(hrs));
+  ['rngE6h','rngE24h'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(hrs===6?'rngE6h':'rngE24h').classList.add('active');
+  applyGraphRanges();
+}
 
-// ── Tabs ──────────────────────────────────────────────────
+function applyGraphRanges(){
+  const offline = window._chartsMissing;
+
+  const pmPts = Math.min(pmRange * 120, pmLabels.length);
+  const pmSlice = (arr)=>arr.slice(-pmPts);
+  const effPts = Math.min(effRange * 120, eff_today.length);
+
+  if(offline){
+    const slPm = pmSlice(pmLabels);
+    if(chartPre){ chartPre._labels=slPm; chartPre._datasets[0].data=pmSlice(pre_pm1); chartPre._datasets[1].data=pmSlice(pre_pm25); chartPre._datasets[2].data=pmSlice(pre_pm10); chartPre.update(); }
+    if(chartPost){ chartPost._labels=slPm; chartPost._datasets[0].data=pmSlice(post_pm1); chartPost._datasets[1].data=pmSlice(post_pm25); chartPost._datasets[2].data=pmSlice(post_pm10); chartPost.update(); }
+    if(chartEffToday){ chartEffToday._labels=eff_today_labels.slice(-effPts); chartEffToday._datasets[0].data=eff_today.slice(-effPts); chartEffToday.update(); }
+  } else {
+    if(chartPre){ chartPre.data.labels=pmSlice(pmLabels); chartPre.data.datasets[0].data=pmSlice(pre_pm1); chartPre.data.datasets[1].data=pmSlice(pre_pm25); chartPre.data.datasets[2].data=pmSlice(pre_pm10); chartPre.update('none'); }
+    if(chartPost){ chartPost.data.labels=pmSlice(pmLabels); chartPost.data.datasets[0].data=pmSlice(post_pm1); chartPost.data.datasets[1].data=pmSlice(post_pm25); chartPost.data.datasets[2].data=pmSlice(post_pm10); chartPost.update('none'); }
+    if(chartEffToday){ chartEffToday.data.labels=eff_today_labels.slice(-effPts); chartEffToday.data.datasets[0].data=eff_today.slice(-effPts); chartEffToday.update('none'); }
+  }
+
+  document.getElementById('pmPreMeta').textContent=`Every 30s · last ${pmRange} hr${pmRange>1?'s':''}`;
+  document.getElementById('pmPostMeta').textContent=`Every 30s · last ${pmRange} hr${pmRange>1?'s':''}`;
+  document.getElementById('effMeta').textContent=`Every 30s · last ${effRange} hrs`;
+}
+
+function initPersistedState(){
+  // Restore dash layout
+  if(isVertDash){document.getElementById('layoutSquares').classList.add('vert');applyDashLayout();}
+  // Restore graph layout
+  if(isVertGraph) applyGraphLayout();
+  // Restore range buttons
+  ['rng1h','rng3h'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(pmRange===1?'rng1h':'rng3h').classList.add('active');
+  ['rngE6h','rngE24h'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(effRange===6?'rngE6h':'rngE24h').classList.add('active');
+}
+initPersistedState();
+
 function switchTab(name){
   activeTab=name;
-  const names=['dash','graphs','alerts','health'];
+  const names=['dash','graphs','alerts','network','health','support'];
   document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',names[i]===name));
   document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
   document.getElementById('tab-'+name).classList.add('active');
-  if(name==='graphs'){[chartPre,chartPost,chartTempHum,chartGas,chartPress,chartEffToday,chartEffWeek].forEach(c=>c.resize());}
-  if(name==='alerts'){ unreadAlerts=0; updateAlertBadge(); }
-}
-
-// ── Toast ─────────────────────────────────────────────────
-function showToast(msg,ms=2500){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),ms);}
-
-// ── Alert log ─────────────────────────────────────────────
-function addAlert(msg, type='warn'){
-  const now=new Date();
-  const time=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-  const date=now.toLocaleDateString([],{month:'short',day:'numeric'});
-  alerts.unshift({msg,type,time,date});
-  if(alerts.length>100) alerts.pop();
-  if(activeTab!=='alerts'){ unreadAlerts++; updateAlertBadge(); }
-  renderAlerts();
-}
-
-function updateAlertBadge(){
-  const tab=document.getElementById('alertsTab');
-  let badge=tab.querySelector('.tab-badge');
-  if(unreadAlerts>0){
-    if(!badge){badge=document.createElement('span');badge.className='tab-badge';tab.appendChild(badge);}
-    badge.textContent=unreadAlerts>9?'9+':unreadAlerts;
+  // Layout button only on dash + graphs — pops in/out via CSS transition
+  document.getElementById('layoutBtn').classList.toggle('hidden', name!=='dash'&&name!=='graphs');
+  if(name==='graphs'){
+    requestAnimationFrame(()=>{
+      [chartPre,chartPost,chartTempHum,chartGas,chartPress,chartEffToday,chartEffWeek]
+        .forEach(c=>{ if(c && typeof c.resize==='function') c.resize(); });
+    });
+    document.getElementById('layoutSquares').classList.toggle('vert',isVertGraph);
   } else {
-    if(badge) badge.remove();
+    document.getElementById('layoutSquares').classList.toggle('vert',isVertDash);
   }
+  if(name==='alerts'){unreadAlerts=0;updateAlertBadge();}
+  if(name==='network')loadSavedNetworks();
 }
 
-function renderAlerts(){
-  const el=document.getElementById('alertLog');
-  if(alerts.length===0){el.innerHTML='<div class="alert-empty">No events yet — monitoring active</div>';return;}
-  el.innerHTML=alerts.map(a=>`
-    <div class="alert-item alert-${a.type}">
-      <span class="alert-time">${a.date}<br>${a.time}</span>
-      <span class="alert-msg">${a.msg}</span>
-    </div>`).join('');
-}
-
+function showToast(msg,ms=2500){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),ms);}
+function addAlert(msg,type='warn'){const now=new Date();alerts.unshift({msg,type,time:fmtLocalTime(now),date:now.toLocaleDateString([],{month:'short',day:'numeric'})});if(alerts.length>100)alerts.pop();if(activeTab!=='alerts'){unreadAlerts++;updateAlertBadge();}renderAlerts();}
+function updateAlertBadge(){const tab=document.getElementById('alertsTab');let badge=tab.querySelector('.tab-badge');if(unreadAlerts>0){if(!badge){badge=document.createElement('span');badge.className='tab-badge';tab.appendChild(badge);}badge.textContent=unreadAlerts>9?'9+':unreadAlerts;}else if(badge)badge.remove();}
+function renderAlerts(){const el=document.getElementById('alertLog');if(!alerts.length){el.innerHTML='<div class="alert-empty">No events yet — monitoring active</div>';return;}el.innerHTML=alerts.map(a=>`<div class="alert-item alert-${a.type}"><span class="alert-time">${a.date}<br>${a.time}</span><span class="alert-msg">${a.msg}</span></div>`).join('');}
 function clearAlerts(){alerts=[];unreadAlerts=0;updateAlertBadge();renderAlerts();}
 
-// ── Alert threshold checking ──────────────────────────────
-// Debounce: track last alert time per type to avoid spam
 const alertDebounce={};
-function debounceAlert(key, fn, ms=120000){ // 2 min cooldown per alert type
-  const now=Date.now();
-  if(!alertDebounce[key]||now-alertDebounce[key]>ms){ alertDebounce[key]=now; fn(); }
-}
-
+function debounceAlert(key,fn,ms=120000){const now=Date.now();if(!alertDebounce[key]||now-alertDebounce[key]>ms){alertDebounce[key]=now;fn();}}
 function checkAlerts(d){
   const eff=d.pm1_25>0?Math.min(100,Math.max(0,(1-d.pm2_25/d.pm1_25)*100)):null;
-
-  // Pre-filter PM2.5 rapid change > 100 μg/m³
-  if(lastPm25!==null && Math.abs(d.pm1_25-lastPm25)>100){
-    const dir=d.pm1_25>lastPm25?'↑':'↓';
-    debounceAlert('pm_pre',()=>addAlert(`Pre-filter PM2.5 ${dir} rapid change: ${lastPm25} → ${d.pm1_25} μg/m³`,'danger'));
+  if(lastPm25!==null&&Math.abs(d.pm1_25-lastPm25)>100){const dir=d.pm1_25>lastPm25?'↑':'↓';debounceAlert('pm_pre',()=>addAlert(`Pre-filter PM2.5 ${dir} rapid change: ${lastPm25}→${d.pm1_25} μg/m³`,'danger'));}
+  if(lastEff!==null&&eff!==null&&d.s1ok&&d.s2ok&&d.pm1_25>5&&(lastEff-eff)>10)debounceAlert('eff',()=>addAlert(`Filter efficiency dropped: ${lastEff.toFixed(1)}%→${eff.toFixed(1)}%`,'warn'));
+  if(d.spike&&!window._lastSpike){addAlert(`PM2.5 spike — ${d.pm1_25} μg/m³`,'danger');window._lastSpike=true;}
+  if(!d.spike&&window._lastSpike){addAlert('PM2.5 spike cleared','info');window._lastSpike=false;}
+  if(lastS1ok!==null&&d.s1ok!==lastS1ok)addAlert(`Pre-filter sensor ${d.s1ok?'online ✓':'offline ✗'}`,d.s1ok?'info':'danger');
+  if(lastS2ok!==null&&d.s2ok!==lastS2ok)addAlert(`Post-filter sensor ${d.s2ok?'online ✓':'offline ✗'}`,d.s2ok?'info':'danger');
+  if(lastBmeOk!==null&&d.bmeOk!==lastBmeOk)addAlert(`BME680 gas sensor ${d.bmeOk?'online ✓':'offline ✗'}`,d.bmeOk?'info':'danger');
+  lastBmeOk=d.bmeOk;
+  if(d.vocFrozen&&!lastFrozen)debounceAlert('voc_freeze',()=>addAlert('VOC event — baseline frozen','warn'),300000);
+  if(!d.vocFrozen&&lastFrozen)addAlert('VOC levels stable — baseline resuming','info');
+  lastFrozen=d.vocFrozen;
+  if(currentApMode!==undefined&&currentApMode!==d.apMode){
+    if(!d.apMode)addAlert(`WiFi connected — ${d.connectedSsid}`,'info');
+    else addAlert('WiFi disconnected — hotspot mode','warn');
   }
-
-  // Post-filter PM2.5 rapid change > 100 μg/m³
-  if(lastPostPm25!==null && Math.abs(d.pm2_25-lastPostPm25)>100){
-    const dir=d.pm2_25>lastPostPm25?'↑':'↓';
-    debounceAlert('pm_post',()=>addAlert(`Post-filter PM2.5 ${dir} rapid change: ${lastPostPm25} → ${d.pm2_25} μg/m³`,'danger'));
+  if(lastTravelMode!==undefined&&lastTravelMode!==d.travelMode)addAlert(`Travel mode ${d.travelMode?'enabled':'disabled'}`,'info');
+  currentApMode=d.apMode; lastTravelMode=d.travelMode;
+  // Cache the AP SSID reported by firmware so other UI (frost overlay) can use it
+  if(d.apSsid) window._lastApSsid=d.apSsid;
+  updateMatchCal(d);
+  if(d.pmSwap!==undefined && !_pmSwapBusy) updatePmSwapUI(d.pmSwap);
+  // Show AP banner when in hotspot mode (not travel mode — travel is intentional)
+  const banner=document.getElementById('apBanner');
+  if(d.apMode && !d.travelMode){
+    const apSsid=d.apSsid||('Airpure-'+(d.name||'airfilter'));
+    document.getElementById('apBannerSsid').textContent=apSsid;
+    document.getElementById('apBannerMdns').textContent='http://'+(d.mdns||'airpure-airfilter')+'.local';
+    banner.classList.add('visible');
+  } else {
+    banner.classList.remove('visible');
   }
-
-  // Temp change > 10°F
-  if(lastTemp!==null && Math.abs(d.temp-lastTemp)>10){
-    const dir=d.temp>lastTemp?'↑':'↓';
-    debounceAlert('temp',()=>addAlert(`Temp ${dir} rapid change: ${displayTemp(lastTemp)}${tempUnit()} → ${displayTemp(d.temp)}${tempUnit()}`,'warn'));
-  }
-
-  // Filter efficiency drop > 10% — only when both sensors have valid readings
-  if(lastEff!==null && eff!==null && d.s1ok && d.s2ok && d.pm1_25>5 && (lastEff-eff)>10){
-    debounceAlert('eff',()=>addAlert(`Filter efficiency dropped: ${lastEff.toFixed(1)}% → ${eff.toFixed(1)}%`,'warn'));
-  }
-
-  // Spike events
-  if(d.spike && !window._lastSpike){
-    addAlert(`PM2.5 spike detected — ${d.pm1_25} μg/m³ pre-filter, fan ramping to 100%`,'danger');
-    window._lastSpike=true;
-  }
-  if(!d.spike && window._lastSpike){
-    addAlert(`PM2.5 spike cleared — levels returning to normal`,'info');
-    window._lastSpike=false;
-  }
-
-  // Sensor status changes
-  if(lastS1ok!==null && d.s1ok!==lastS1ok)
-    addAlert(`Pre-filter sensor ${d.s1ok?'back online ✓':'went offline ✗'}`,d.s1ok?'info':'danger');
-  if(lastS2ok!==null && d.s2ok!==lastS2ok)
-    addAlert(`Post-filter sensor ${d.s2ok?'back online ✓':'went offline ✗'}`,d.s2ok?'info':'danger');
-
-  lastPm25=d.pm1_25;
-  lastPostPm25=d.pm2_25;
-  lastTemp=d.temp;
-  lastEff=eff;
-  lastS1ok=d.s1ok;
-  lastS2ok=d.s2ok;
+  lastPm25=d.pm1_25;lastTemp=d.temp;lastEff=eff;lastS1ok=d.s1ok;lastS2ok=d.s2ok;
 }
 
-// ── Efficiency trend — firmware stores/loads, JS just appends live points ─
-function updateEffTrend(eff){
-  const lbl=fmtLocalTime(new Date());
-  eff_today.push(parseFloat(eff.toFixed(1)));
-  eff_today_labels.push(lbl);
-  if(eff_today.length>EFF_TODAY_MAX){eff_today.shift();eff_today_labels.shift();}
-  chartEffToday.data.labels=eff_today_labels;
-  chartEffToday.data.datasets[0].data=eff_today;
-  chartEffToday.update('none');
+// ── Calibration / warmup overlays ──────────────────────────
+const CAL_GRAPH_IDS=['calGrPre','calGrPost','calGrGas','calGrEffT','calGrEffW','calGrTH','calGrPr'];
+const GRAPH_WRAP_IDS=['gwPre','gwPost','gwGas','gwEffT','gwEffW','gwTH','gwPr'];
+
+function setCalActive(on, secs){
+  document.getElementById('cal1').classList.toggle('active',on);
+  document.getElementById('cal2').classList.toggle('active',on);
+  const countText = on && secs ? secs+'s' : '';
+  document.getElementById('calCount1').textContent = countText;
+  document.getElementById('calCount2').textContent = countText;
+  CAL_GRAPH_IDS.forEach(id=>document.getElementById(id).classList.toggle('active',on));
+  GRAPH_WRAP_IDS.forEach(id=>document.getElementById(id).classList.toggle('warming',on));
+  document.getElementById('warmupToast').classList.toggle('active',on);
 }
 
-async function loadEffHistory(){
+function updateWarmupOverlay(d){
+  const wasOn=document.getElementById('warmupToast').classList.contains('active');
+  if(d.warmup){
+    setCalActive(true, d.warmupSecs);
+    document.getElementById('warmupToastSecs').textContent=d.warmupSecs+'s';
+  } else {
+    if(wasOn){
+      setCalActive(false, 0);
+      showToast('Sensor warmup complete ✓',3000);
+      addAlert('Sensor warmup complete — data logging resumed','info');
+    }
+  }
+  // Always update freeze chip tooltip with current info
+  const chip = document.getElementById('vocFreezeChip');
+  const staticFreeze = 'Baseline paused. If gas resistance shifts by more than 8% within an hour — cooking, cleaning, opening windows — the 7-day average stops updating until levels stabilise. This keeps one gas event from throwing off your long-term air quality reading.';
+  if(d.vocFrozen){
+    const frozenMins = d.vocFrozenSecs ? Math.round(d.vocFrozenSecs/60) : 0;
+    const durStr = frozenMins > 0 ? `Frozen for ${frozenMins} min. ` : 'Just triggered. ';
+    chip.setAttribute('data-tip', durStr + staticFreeze);
+  } else {
+    chip.setAttribute('data-tip', staticFreeze.replace('Baseline paused. ','Baseline running. '));
+  }
+}
+
+// ── Network helpers ─────────────────────────────────────────
+function rssiToLabel(r){if(!r||r===0)return'N/A';if(r>-50)return r+'dBm ●●●●';if(r>-65)return r+'dBm ●●●○';if(r>-75)return r+'dBm ●●○○';return r+'dBm ●○○○';}
+function rssiToBars(r){if(r>-55)return 4;if(r>-65)return 3;if(r>-75)return 2;if(r>-85)return 1;return 0;}
+function signalBarsHtml(rssi){
+  const bars=rssiToBars(rssi);
+  const heights=[4,7,10,14];
+  return '<div class="signal-bars">'+heights.map((h,i)=>`<div class="signal-bar${i<bars?' lit':''}" style="height:${h}px"></div>`).join('')+'</div>';
+}
+
+function updateNetworkTab(d){
+  currentTravelMode=d.travelMode;
+  document.getElementById('travelToggle').checked=d.travelMode;
+  const block=document.getElementById('travelBlock');
+  block.classList.toggle('visible',d.travelMode);
+  const apHint=document.getElementById('apModeHint');
+  if(apHint) apHint.style.display=(d.apMode&&!d.travelMode)?'block':'none';
+  const scanBtn=document.getElementById('scanBtn');
+  scanBtn.disabled=d.travelMode;
+  scanBtn.style.opacity=d.travelMode?'0.4':'1';
+
+  const apMode=d.apMode;
+  const modeEl=document.getElementById('netModeVal');
+  if(d.travelMode&&apMode){modeEl.textContent='Travel / Hotspot';modeEl.className='net-mode-val travel';}
+  else if(apMode){modeEl.textContent='Hotspot (offline)';modeEl.className='net-mode-val ap';}
+  else{modeEl.textContent='Connected — '+d.connectedSsid;modeEl.className='net-mode-val online';}
+  document.getElementById('netSsidRow').style.display=!apMode?'flex':'none';
+  document.getElementById('netSsidVal').textContent=d.connectedSsid||'--';
+  document.getElementById('netIpVal').textContent=d.ip;
+  document.getElementById('netMdnsRow').style.display=!apMode?'flex':'none';
+  document.getElementById('netMdnsVal').textContent='http://'+d.mdns+'.local';
+  document.getElementById('netRssiRow').style.display=!apMode?'flex':'none';
+  document.getElementById('netRssiVal').textContent=rssiToLabel(d.rssi);
+  document.getElementById('netClientsRow').style.display=apMode?'flex':'none';
+  document.getElementById('netClientsVal').textContent=d.clients+' device'+(d.clients!==1?'s':'')+' connected';
+  // Last connect attempt failed and we're back on the hotspot: say why. This
+  // survives the page reload that happens when the phone rejoins the hotspot.
+  const failEl=document.getElementById('wifiFailBlock');
+  const failed=apMode&&!d.travelMode&&d.wifiResult!==undefined&&d.wifiResult>=0&&d.wifiResult!==3;
+  failEl.classList.toggle('visible',failed);
+  if(failed) failEl.textContent='✗ Last connection attempt failed: '+wifiFailReason(d.wifiResult,d.wifiReason);
+  document.getElementById('statusLabel').textContent=d.travelMode&&apMode?'travel':apMode?'ap mode':'live';
+  document.getElementById('statusDot').className='status-dot'+(apMode?' ap':'');
+}
+
+async function doScan(){
+  if(currentTravelMode){showToast('Turn off travel mode to scan');return;}
+  const btn=document.getElementById('scanBtn');
+  const list=document.getElementById('scanList');
+  btn.disabled=true;btn.textContent='Scanning...';
+  list.innerHTML='<div class="scan-scanning">Scanning...</div>';
   try{
-    const res=await fetch('/eff/history');
-    const h=await res.json();
-    if(h.today&&h.today.length>0){
-      const todayLbls=h.today_ts.map(t=>new Date(t*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:timeFormat===12}));
-      eff_today=h.today; eff_today_labels=todayLbls;
-      chartEffToday.data.labels=eff_today_labels;
-      chartEffToday.data.datasets[0].data=eff_today;
-      chartEffToday.update('none');
-    }
-    if(h.week&&h.week.length>0){
-      const weekLbls=h.week_ts.map(t=>new Date(t*1000).toLocaleDateString([],{month:'short',day:'numeric'}));
-      eff_week=h.week; eff_week_labels=weekLbls;
-      chartEffWeek.data.labels=eff_week_labels;
-      chartEffWeek.data.datasets[0].data=eff_week;
-      chartEffWeek.update('none');
-    }
-    console.log('Eff history loaded —',eff_today.length,'today,',eff_week.length,'week days');
-  }catch(e){console.log('No eff history:',e);}
+    const r=await fetch('/wifi/scan');
+    if(r.status===403){list.innerHTML='<div class="scan-empty">Travel mode active — turn off to scan</div>';return;}
+    const nets=await r.json();
+    if(!nets.length){list.innerHTML='<div class="scan-empty">No networks found</div>';return;}
+    list.innerHTML=nets.map(n=>{
+      const cls='scan-item'+(n.saved?' saved':'');
+      return `<div class="${cls}" onclick="openConnect('${n.ssid.replace(/'/g,"\\'")}',${n.savedIdx})">
+        ${signalBarsHtml(n.rssi)}
+        <span class="scan-ssid">${n.ssid}</span>
+        <div class="scan-badges">
+          ${n.secure?'<span class="scan-lock">🔒</span>':''}
+          ${n.saved?'<div class="scan-saved-dot" title="Saved"></div>':''}
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){list.innerHTML='<div class="scan-empty">Scan failed — try again</div>';}
+  finally{btn.disabled=currentTravelMode;btn.textContent='Scan';}
 }
 
-// ── CSV Export ────────────────────────────────────────────
-function exportCSV(){
-  let csv='Timestamp,Pre_PM1,Pre_PM2.5,Pre_PM10,Post_PM1,Post_PM2.5,Post_PM10\n';
-  for(let i=0;i<pmLabels.length;i++){
-    csv+=`${pmLabels[i]},${pre_pm1[i]||''},${pre_pm25[i]||''},${pre_pm10[i]||''},${post_pm1[i]||''},${post_pm25[i]||''},${post_pm10[i]||''}\n`;
-  }
-  csv+='\nTimestamp,Temp_F,Humidity,Pressure_hPa,Gas_kOhm\n';
-  for(let i=0;i<bmeLabels.length;i++){
-    csv+=`${bmeLabels[i]},${bme_temp[i]||''},${bme_hum[i]||''},${bme_press[i]||''},${bme_gas[i]||''}\n`;
-  }
-  csv+='\nTimestamp,Filter_Efficiency_30min_avg\n';
-  for(let i=0;i<eff_today_labels.length;i++){
-    csv+=`${eff_today_labels[i]},${eff_today[i]||''}\n`;
-  }
-  csv+='\nDate,Filter_Efficiency_Daily_avg\n';
-  for(let i=0;i<eff_week_labels.length;i++){
-    csv+=`${eff_week_labels[i]},${eff_week[i]||''}\n`;
-  }
-  const blob=new Blob([csv],{type:'text/csv'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url; a.download='airfilter_data.csv'; a.click();
-  URL.revokeObjectURL(url);
-  showToast('CSV exported!');
+async function loadSavedNetworks(){
+  try{
+    const nets=await(await fetch('/wifi/saved')).json();
+    const el=document.getElementById('savedList');
+    document.getElementById('savedCountChip').textContent=nets.length+' / 3';
+    if(!nets.length){el.innerHTML='<div style="font-size:11px;color:var(--hint);font-family:\'DM Mono\',monospace;padding:0.5rem 0;">No saved networks</div>';return;}
+    el.innerHTML=nets.map(n=>`
+      <div class="saved-net-item">
+        <div><div class="saved-net-ssid">${n.ssid}</div>${n.failCount>0?`<div class="saved-net-fail">${n.failCount}/3 failed attempts</div>`:''}</div>
+        <div class="saved-net-right">
+          <button class="forget-btn" onclick="forgetNetwork(${n.idx},'${n.ssid.replace(/'/g,"\\'")}')">Forget</button>
+        </div>
+      </div>`).join('');
+  }catch(e){}
 }
 
-// ── Unit helpers ──────────────────────────────────────────
-function togglePressUnit(){isInHg=!isInHg;document.getElementById('pressUnitToggle').textContent=isInHg?'hPa':'inHg';document.getElementById('graphPressBtn').textContent='Pressure: '+(isInHg?'inHg':'hPa');refreshPressChart();}
-function displayPress(hpa){return isInHg?(hpa*0.02953).toFixed(2):hpa.toFixed(1);}
-function pressUnit(){return isInHg?'inHg':'hPa';}
-function toggleUnit(){isCelsius=!isCelsius;document.getElementById('unitToggleBtn').textContent=isCelsius?'°C':'°F';document.getElementById('graphTempBtn').textContent='Temp: '+(isCelsius?'°C':'°F');refreshTempChart();}
-function displayTemp(fahr){return isCelsius?((fahr-32)*5/9).toFixed(1):fahr.toFixed(1);}
+// After joining home WiFi the user's phone will drop off our hotspot, so we
+// replace the modal with a persistent, copyable "here's where I live now" card
+// instead of silently closing.
+function showSuccessHandoff(d){
+  const modal=document.querySelector('#connectModal .modal');
+  const url='http://'+(d.mdns||'airpure')+'.local';
+  const ip=d.ip||'--';
+  modal.innerHTML=`
+    <div style="text-align:center;padding:0.5rem 0 0.25rem;">
+      <div style="font-size:34px;line-height:1;margin-bottom:0.5rem;">✓</div>
+      <div style="font-size:14px;font-family:'DM Mono',monospace;color:var(--accent);font-weight:500;">Connected to ${connectingSsid}</div>
+    </div>
+    <div style="background:var(--surface2);border-radius:10px;padding:0.9rem 1rem;">
+      <div style="font-size:10px;font-family:'DM Mono',monospace;color:var(--hint);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">Save this address</div>
+      <div style="font-size:16px;font-family:'DM Mono',monospace;color:var(--text);word-break:break-all;margin-bottom:10px;">${url}</div>
+      <div style="font-size:10px;font-family:'DM Mono',monospace;color:var(--hint);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Or use this if that doesn't work</div>
+      <div style="font-size:14px;font-family:'DM Mono',monospace;color:var(--muted);">http://${ip}</div>
+    </div>
+    <p style="font-size:11px;font-family:'DM Mono',monospace;color:var(--hint);line-height:1.7;text-align:center;">
+      Reconnect your phone to <strong style="color:var(--text)">${connectingSsid}</strong>, then open the address above in your browser.
+    </p>
+    <div class="modal-btns">
+      <button class="action-btn" onclick="copyAddress('${url}')">Copy address</button>
+      <button class="action-btn primary-btn" onclick="location.href='${url}'">Go there now</button>
+    </div>`;
+}
+
+function copyAddress(url){
+  navigator.clipboard?.writeText(url)
+    .then(()=>showToast('Address copied ✓'))
+    .catch(()=>showToast(url,6000));
+}
+
+
+// Snapshot the connect modal's original markup — showSuccessHandoff() replaces
+// it wholesale, so we need to be able to put it back if the user reopens it.
+let _connectModalHtml=null;
+
+function openConnect(ssid,savedIdx){
+  if(currentTravelMode){showToast('Turn off travel mode to connect');return;}
+  const modal=document.querySelector('#connectModal .modal');
+  if(_connectModalHtml===null){ _connectModalHtml=modal.innerHTML; }
+  else { modal.innerHTML=_connectModalHtml;
+         document.getElementById('modalPass').addEventListener('keydown',e=>{if(e.key==='Enter')doConnect();}); }
+  connectingSsid=ssid;connectingIdx=savedIdx;
+  document.getElementById('modalSsid').textContent=ssid;
+  document.getElementById('modalPass').value='';
+  document.getElementById('modalStatus').textContent='';
+  document.getElementById('modalStatus').className='modal-status';
+  document.getElementById('modalConnectBtn').disabled=false;
+  document.getElementById('connectModal').classList.add('open');
+  setTimeout(()=>document.getElementById('modalPass').focus(),100);
+}
+function closeModal(){document.getElementById('connectModal').classList.remove('open');}
+
+// Firmware reports WiFi.status() from its last attempt as d.wifiResult
+function wifiFailReason(code,reason){
+  // Router's disconnect reason is the most specific — use it when present
+  const r={
+    2:'Wrong password (router rejected the login). Re-type it — watch for auto-capitalised first letters.',
+    15:'Wrong password (security handshake failed). Re-type it carefully.',
+    202:'Wrong password (authentication failed). Re-type it carefully.',
+    204:'Wrong password or WPA3-only router (handshake timed out). Re-type the password; if it still fails set the router to WPA2/WPA3.',
+    201:'Network not found — the device only sees 2.4 GHz WiFi. Pick the 2.4 GHz network or move closer.',
+    210:'Router security not supported — switch it from WPA3-only to WPA2/WPA3 mixed.',
+    211:'Router security not supported — switch it from WPA3-only to WPA2/WPA3 mixed.',
+    212:'Signal too weak — move the device closer to the router.',
+    203:'Router refused the connection (association failed). Check for MAC filtering or a full client list.',
+    205:'Connection failed at the router. Try again, or restart the router.',
+    8:'Router ended the connection. Try again.'
+  };
+  if(reason&&r[reason]) return r[reason];
+  if(code===1) return 'Network not found — the device only sees 2.4 GHz WiFi. Pick the 2.4 GHz network or move closer.';
+  if(code===4) return 'Router rejected it — check the password, or switch the router from WPA3-only to WPA2/WPA3.';
+  if(code===0) return 'The device never started connecting. Try again — if it repeats, power-cycle it.';
+  if(code===10) return 'Password must be 8–63 characters — check for a missing or extra character.';
+  if(code===11) return 'The device refused to start the connection (code 11). Power-cycle it and try again.';
+  if(code===6&&!reason) return 'No answer from the router within 20s — the network may be 5 GHz-only, out of range, or a mesh node steering the device away. Try again closer to the router.';
+  return 'Connection failed (status '+code+(reason?', reason '+reason:'')+').';
+}
+
+async function doConnect(){
+  if(currentTravelMode){showToast('Turn off travel mode first');closeModal();return;}
+  const pass=document.getElementById('modalPass').value;
+  const st=document.getElementById('modalStatus');
+  const btn=document.getElementById('modalConnectBtn');
+  st.textContent='Connecting...';st.className='modal-status';
+  btn.disabled=true;
+  try{
+    const r=await fetch('/wifi/connect?ssid='+encodeURIComponent(connectingSsid)+'&pass='+encodeURIComponent(pass));
+    if(r.status===403){st.textContent='Travel mode active — turn off first';st.className='modal-status error';btn.disabled=false;return;}
+    st.textContent='Connecting — this can take up to 15s...';
+    let attempts=0;
+    const poll=setInterval(async()=>{
+      attempts++;
+      try{
+        const d=await(await fetch('/data')).json();
+        if(!d.apMode&&d.connectedSsid===connectingSsid){
+          clearInterval(poll);
+          addAlert('Connected to '+connectingSsid,'info');
+          showSuccessHandoff(d);
+        }else if(attempts>20){
+          clearInterval(poll);
+          st.textContent=wifiFailReason(d.wifiResult,d.wifiReason);st.className='modal-status error';
+          btn.disabled=false;
+        }
+      }catch(e){}
+    },750);
+  }catch(e){st.textContent='Error — try again';st.className='modal-status error';btn.disabled=false;}
+}
+
+document.getElementById('modalPass').addEventListener('keydown',e=>{if(e.key==='Enter')doConnect();});
+document.getElementById('connectModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+
+async function forgetNetwork(idx,ssid){
+  if(!confirm('Forget "'+ssid+'"?'))return;
+  try{
+    await fetch('/wifi/forget?idx='+idx);
+    showToast('Forgot '+ssid);
+    addAlert('Forgot network: '+ssid,'info');
+    loadSavedNetworks();
+  }catch(e){showToast('Error');}
+}
+
+async function setTravelMode(on){
+  const overlay = document.getElementById('frostOverlay');
+  const label = document.getElementById('frostLabel');
+  const connect = document.getElementById('frostConnect');
+  const ssidEl = document.getElementById('frostSsid');
+  label.textContent = on ? 'Enabling travel mode...' : 'Reconnecting...';
+  if(on){
+    const devName = document.getElementById('infoName').textContent||'airfilter';
+    ssidEl.textContent = (window._lastApSsid) || ('Airpure-' + devName);
+    connect.classList.add('visible');
+  } else {
+    connect.classList.remove('visible');
+  }
+  overlay.classList.add('active');
+  try{
+    await fetch('/wifi/travel?v='+(on?'1':'0'));
+    if(!on) loadSavedNetworks();
+    setTimeout(()=>{
+      overlay.classList.remove('active');
+      connect.classList.remove('visible');
+      showToast('Travel mode '+(on?'enabled':'disabled'));
+    }, 3000);
+  }catch(e){
+    overlay.classList.remove('active');
+    connect.classList.remove('visible');
+    showToast('Error');
+  }
+}
+
+// ── VOC helpers ──────────────────────────────────────────────
+function getVocColor(aq){if(isDark){if(aq>=85)return{bg:'#1e2f14',txt:'#6aaa4e',bar:'#6aaa4e',label:'good'};if(aq>=60)return{bg:'#2e1f08',txt:'#d4963a',bar:'#d4963a',label:'moderate'};return{bg:'#2e0e0e',txt:'#d45a5a',bar:'#d45a5a',label:'poor'};}if(aq>=85)return{bg:'#ddecd0',txt:'#3d6b2e',bar:'#3d6b2e',label:'good'};if(aq>=60)return{bg:'#f0dfc0',txt:'#8f5e10',bar:'#8f5e10',label:'moderate'};return{bg:'#f0cece',txt:'#8f2020',bar:'#8f2020',label:'poor'};}
+function getEffColor(e){if(isDark)return e>=85?'#6aaa4e':e>=60?'#d4963a':'#d45a5a';return e>=85?'#3d6b2e':e>=60?'#8f5e10':'#8f2020';}
+function getLifeColor(pct){if(pct>50)return isDark?'#6aaa4e':'#3d6b2e';if(pct>20)return'#d4963a';return isDark?'#e74c3c':'#c0392b';}
+
+// Filter efficiency trend indicator
+// slope = %/day from firmware linear regression on 7-day data
+function updateEffTrend(slope, days){
+  const trendEl  = document.getElementById('effTrend');
+  const labelEl  = document.getElementById('effTrendLabel');
+  const barEl    = document.getElementById('effTrendBar');
+  if(days < 3){ // not enough data yet
+    trendEl.style.display='none'; barEl.style.display='none'; return;
+  }
+  trendEl.style.display='inline';
+  barEl.style.display='flex';
+  if(slope < -3){
+    // Degrading fast — warn
+    trendEl.textContent='↓ '+Math.abs(slope).toFixed(1)+'%/day';
+    trendEl.style.color='var(--danger)';
+    labelEl.innerHTML='<span style="color:var(--danger)">⚠ Filter efficiency dropping — check for blockage or consider replacement soon</span>';
+    debounceAlert('eff_trend',()=>addAlert(`Filter efficiency declining ${Math.abs(slope).toFixed(1)}%/day over last ${days} days`,'warn'),3600000);
+  } else if(slope < -1){
+    // Gradual decline — normal filter loading
+    trendEl.textContent='↓ '+Math.abs(slope).toFixed(1)+'%/day';
+    trendEl.style.color='var(--warn)';
+    labelEl.innerHTML='<span style="color:var(--warn)">Filter slowly loading — normal wear over '+days+' days</span>';
+  } else if(slope > 1){
+    // Improving (unusual but possible after filter reset)
+    trendEl.textContent='↑ '+slope.toFixed(1)+'%/day';
+    trendEl.style.color='var(--accent)';
+    labelEl.innerHTML='<span style="color:var(--accent)">Efficiency improving over '+days+' days</span>';
+  } else {
+    // Stable
+    trendEl.textContent='→ stable';
+    trendEl.style.color='var(--hint)';
+    labelEl.innerHTML='<span style="color:var(--hint)">Stable over '+days+' days</span>';
+  }
+}
+function arcOffset(v,m){return ARC_LEN-Math.min(Math.max(v/m,0),1)*ARC_LEN;}
+function fmtHrs(h){if(h<1)return Math.round(h*60)+'m';if(h<100)return h.toFixed(1)+'h';return Math.round(h)+'h';}
+function fmtUptime(s){if(s<60)return s+'s';if(s<3600)return Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s';return Math.floor(s/3600)+'h '+Math.floor((s%3600)/60)+'m';}
+function displayTemp(f){return isCelsius?((f-32)*5/9).toFixed(1):f.toFixed(1);}
 function tempUnit(){return isCelsius?'°C':'°F';}
-
-function refreshTempChart(){
-  const d=bme_temp.map(f=>isCelsius?parseFloat(((f-32)*5/9).toFixed(1)):f);
-  chartTempHum.data.datasets[0].data=d;
-  chartTempHum.data.datasets[0].label=isCelsius?'Temp °C':'Temp °F';
-  chartTempHum.update('none');
-}
-function refreshPressChart(){
-  const d=bme_press.map(h=>isInHg?parseFloat((h*0.02953).toFixed(2)):h);
-  chartPress.data.datasets[0].data=d;
-  chartPress.data.datasets[0].label=isInHg?'Pressure inHg':'Pressure hPa';
-  chartPress.update('none');
-}
+function displayPress(h){return isInHg?(h*0.02953).toFixed(2):h.toFixed(1);}
+function pressUnit(){return isInHg?'inHg':'hPa';}
+function toggleUnit(){isCelsius=!isCelsius;document.getElementById('unitToggleBtn').textContent=isCelsius?'°C':'°F';document.getElementById('graphTempBtn').textContent='Temp: '+(isCelsius?'°C':'°F');if(chartTempHum){chartTempHum.data.datasets[0].data=bme_temp.map(f=>isCelsius?parseFloat(((f-32)*5/9).toFixed(1)):f);chartTempHum.update('none');}}
+function togglePressUnit(){isInHg=!isInHg;document.getElementById('pressUnitToggle').textContent=isInHg?'hPa':'inHg';document.getElementById('graphPressBtn').textContent='Pressure: '+(isInHg?'inHg':'hPa');if(chartPress){chartPress.data.datasets[0].data=bme_press.map(h=>isInHg?parseFloat((h*0.02953).toFixed(2)):h);chartPress.update('none');}}
 function toggleGraphTemp(){toggleUnit();}
 function toggleGraphPress(){togglePressUnit();}
 
-// ── Fan ───────────────────────────────────────────────────
 function setMode(m){
-  if(m!==mode) addAlert(`Fan mode changed to ${m}`,'info');
+  if(m!==mode)addAlert(`Fan → ${m}`,'info');
   mode=m;
   document.getElementById('btnAuto').classList.toggle('active',m==='auto');
   document.getElementById('btnManual').classList.toggle('active',m==='manual');
   document.getElementById('fanSlider').disabled=m==='auto';
   document.getElementById('fanUnit').textContent=m==='auto'?'%':'rpm';
+  document.getElementById('fanAutoControls').classList.toggle('hidden',m==='manual');
   fetch('/fan/mode?v='+m).catch(()=>{});
 }
+
+function setPerf(p){
+  perfMode=p;
+  ['btnSilent','btnNormal','btnScrub'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(p==='silent'?'btnSilent':p==='scrub'?'btnScrub':'btnNormal').classList.add('active');
+  fetch('/fan/perf?v='+p).catch(()=>{});
+  addAlert(`Fan performance → ${p}`,'info');
+}
+
+function setPmSrc(src){
+  pmSrc=src;
+  ['btnPm1','btnPm25','btnPm10','btnPmAuto'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  const idMap={pm1:'btnPm1',pm25:'btnPm25',pm10:'btnPm10',auto:'btnPmAuto'};
+  document.getElementById(idMap[src]).classList.add('active');
+  document.getElementById('autotrackBox').classList.toggle('visible',src==='auto');
+  fetch('/fan/pmsrc?v='+src).catch(()=>{});
+  if(src!=='auto') addAlert(`Fan tracking → ${src}`,'info');
+}
+
 function onFanSlide(v){document.getElementById('fanRpm').textContent=v;document.getElementById('fanUnit').textContent='rpm';fetch('/fan/speed?v='+v).catch(()=>{});}
+function confirmFilterReset(){if(!confirm('Reset filter timer?'))return;fetch('/filter/reset?confirm=yes').then(r=>r.json()).then(()=>{showToast('Filter timer reset!');addAlert('Filter timer reset','info');}).catch(()=>showToast('Error'));}
+function confirmHistoryReset(){if(!confirm('Clear all graph history?'))return;fetch('/history/reset').then(r=>r.json()).then(()=>{pre_pm1=[];pre_pm25=[];pre_pm10=[];post_pm1=[];post_pm25=[];post_pm10=[];pmLabels=[];bme_temp=[];bme_hum=[];bme_press=[];bme_gasFast=[];bme_gasSlow=[];bme_frozen=[];bmeLabels=[];eff_today=[];eff_today_labels=[];eff_week=[];eff_week_labels=[];lastPmSampleTs=0;lastBmeSampleTs=0;[chartPre,chartPost,chartTempHum,chartGas,chartPress,chartEffToday,chartEffWeek].forEach(c=>{if(!c)return;c.data.labels=[];c.data.datasets.forEach(d=>d.data=[]);c.update('none');});showToast('History cleared!');}).catch(()=>showToast('Error'));}
 
-// ── Device actions ────────────────────────────────────────
-function confirmFilterReset(){if(!confirm('Reset filter timer?'))return;fetch('/filter/reset?confirm=yes').then(r=>r.json()).then(()=>{showToast('Filter timer reset!');addAlert('Filter timer manually reset','info');}).catch(()=>showToast('Error'));}
-function confirmHistoryReset(){
-  if(!confirm('Clear all graph history?'))return;
-  fetch('/history/reset').then(r=>r.json()).then(()=>{
-    pre_pm1=[];pre_pm25=[];pre_pm10=[];post_pm1=[];post_pm25=[];post_pm10=[];pmLabels=[];
-    bme_temp=[];bme_hum=[];bme_press=[];bme_gas=[];bmeLabels=[];
-    eff_today=[];eff_today_labels=[];eff_week=[];eff_week_labels=[];effBucket=[];dayBucket=[];
-    [chartPre,chartPost,chartTempHum,chartGas,chartPress,chartEffToday,chartEffWeek].forEach(c=>{c.data.labels=[];c.data.datasets.forEach(d=>d.data=[]);c.update('none');});
-    showToast('Graph history cleared!');
-    addAlert('Graph history cleared','info');
+// Mirrors firmware sanitizeMdns() so the preview matches what the device will actually use
+function previewRename(){
+  const raw=document.getElementById('renameInput').value.trim();
+  const box=document.getElementById('renamePreview');
+  if(!raw){ box.style.display='none'; return; }
+  let out='';
+  for(const c of raw.toLowerCase()){
+    if(/[a-z0-9]/.test(c)) out+=c;
+    else if(c===' '||c==='-'||c==='_') out+='-';
+  }
+  out=out.replace(/^-+/,'').replace(/-+$/,'');
+  if(!out) out='device';
+  let full='airpure-'+out;
+  if(full.length>38) full=full.substring(0,38);
+  document.getElementById('previewMdns').textContent=full+'.local';
+  document.getElementById('previewSsid').textContent='Airpure-'+raw;
+  box.style.display='block';
+}
+
+function doRename(){
+  const n=document.getElementById('renameInput').value.trim();
+  if(!n){showToast('Enter a name');return;}
+  fetch('/rename?name='+encodeURIComponent(n)).then(r=>r.json()).then(d=>{
+    if(d.ok){
+      showToast('Renamed to '+n);
+      addAlert('Device renamed to '+n,'info');
+      document.getElementById('renameInput').value='';
+      document.getElementById('renamePreview').style.display='none';
+      if(!currentApMode){
+        const u='http://'+d.mdns+'.local';
+        document.getElementById('renameHint').textContent='Redirecting to '+u+'...';
+        setTimeout(()=>window.location.href=u,3000);
+      } else {
+        document.getElementById('renameHint').textContent='Hotspot updated to Airpure-'+n;
+      }
+    }
   }).catch(()=>showToast('Error'));
 }
-function doRename(){const n=document.getElementById('renameInput').value.trim();if(!n){showToast('Enter a name first');return;}fetch('/rename?name='+encodeURIComponent(n)).then(r=>r.json()).then(d=>{if(d.ok){const u='http://'+d.mdns+'.local';document.getElementById('renameHint').textContent='Redirecting to '+u+'...';showToast('Renamed! Redirecting...',3500);setTimeout(()=>{window.location.href=u;},3000);}}).catch(()=>showToast('Error'));}
-function confirmRecal(){
-  if(!confirm('Reset VOC baseline? The sensor will relearn clean air from scratch.'))return;
-  fetch('/recal').then(r=>r.json()).then(()=>{
-    showToast('VOC baseline reset!');
-    addAlert('VOC baseline manually reset — relearning clean air','info');
-  }).catch(()=>showToast('Error'));
+function confirmRecal(){if(!confirm('Reset VOC baseline, 7-day average and room record?\n\nSensor recalibrates over 24 hours.'))return;fetch('/recal').then(r=>r.json()).then(()=>{showToast('VOC reset');addAlert('VOC baseline reset','info');}).catch(()=>showToast('Error'));}
+function confirmRecordReset(){if(!confirm('Reset room best only?'))return;fetch('/recal/record').then(r=>r.json()).then(()=>{showToast('Room best cleared');addAlert('VOC room best reset','info');}).catch(()=>showToast('Error'));}
+// ── Sensor order (pre/post swap) ─────────────────────────────
+let _pmSwapBusy=false;
+function updatePmSwapUI(swap){
+  document.getElementById('pmSwapToggle').checked=!!swap;
+  document.getElementById('pmSwapSub').textContent=swap
+    ? 'Pre-filter reads GPIO4 · post-filter reads GPIO3'
+    : 'Pre-filter reads GPIO3 · post-filter reads GPIO4';
 }
-function confirmWifiReset(){if(!confirm('Device will restart into setup mode. Continue?'))return;fetch('/wifi/reset').then(()=>showToast('Restarting...',5000)).catch(()=>{});}
-function confirmFactoryReset(){if(!confirm('FACTORY RESET — clears everything?'))return;if(!confirm('Last chance — wipes all data and WiFi.'))return;fetch('/factory/reset?confirm=yes').then(()=>showToast('Resetting...',5000)).catch(()=>{});}
+function setPmSwap(on){
+  if(!confirm(on?'Swap the sensors so GPIO4 is pre-filter and GPIO3 is post-filter?':'Swap back to GPIO3 = pre-filter, GPIO4 = post-filter?')){
+    updatePmSwapUI(!on); return;
+  }
+  _pmSwapBusy=true;
+  fetch('/pm/swap?v='+(on?'1':'0')).then(r=>r.json()).then(d=>{
+    updatePmSwapUI(d.swap);
+    lastS1ok=null; lastS2ok=null; lastPm25=null; lastEff=null; // don't log the restart as sensor failures
+    showToast(d.swap?'Sensors swapped':'Sensor order restored');
+    addAlert('Pre/post sensors '+(d.swap?'swapped':'restored to default'),'info');
+  }).catch(()=>{ updatePmSwapUI(!on); showToast('Error'); })
+    .finally(()=>{ _pmSwapBusy=false; });
+}
 
-// ── Color helpers ─────────────────────────────────────────
-function getEffColor(e){if(isDark)return e>=85?'#6aaa4e':e>=60?'#d4963a':'#d45a5a';return e>=85?'#3d6b2e':e>=60?'#8f5e10':'#8f2020';}
-function getGasColor(aq){if(isDark){if(aq>=75)return{bg:'#1e2f14',txt:'#6aaa4e',bar:'#6aaa4e',label:'good'};if(aq>=50)return{bg:'#2e1f08',txt:'#d4963a',bar:'#d4963a',label:'moderate'};return{bg:'#2e0e0e',txt:'#d45a5a',bar:'#d45a5a',label:'poor'};}if(aq>=75)return{bg:'#ddecd0',txt:'#3d6b2e',bar:'#3d6b2e',label:'good'};if(aq>=50)return{bg:'#f0dfc0',txt:'#8f5e10',bar:'#8f5e10',label:'moderate'};return{bg:'#f0cece',txt:'#8f2020',bar:'#8f2020',label:'poor'};}
-function getLifeColor(pct){if(pct>50)return isDark?'#6aaa4e':'#3d6b2e';if(pct>20)return'#d4963a';return isDark?'#e74c3c':'#c0392b';}
-function arcOffset(v,m){return ARC_LEN-Math.min(Math.max(v/m,0),1)*ARC_LEN;}
-function fmtHrs(h){if(h<1)return Math.round(h*60)+'m';if(h<100)return h.toFixed(1)+'h';return Math.round(h)+'h';}
-function fmtUptime(s){if(s<60)return s+'s';if(s<3600)return Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s';return Math.floor(s/3600)+'h '+Math.floor((s%3600)/60)+'m';}
-function rssiLabel(r){if(r>-50)return r+'dBm ●●●●';if(r>-65)return r+'dBm ●●●○';if(r>-75)return r+'dBm ●●○○';return r+'dBm ●○○○';}
+// ── Sensor matching ──────────────────────────────────────────
+function startMatchCal(){
+  if(!confirm('Remove the filter first so both sensors sample the same air.\n\nAbout a minute in, make some smoke so the readings span a wide range — the fit needs variation.\n\nStart the 5 minute measurement?')) return;
+  fetch('/pm/match/start').then(()=>showToast('Matching started — 5 min')).catch(()=>showToast('Error'));
+}
+function resetMatchCal(){
+  if(!confirm('Clear the stored sensor correction and go back to raw readings?')) return;
+  fetch('/pm/match/reset').then(()=>showToast('Correction cleared')).catch(()=>showToast('Error'));
+}
+function updateMatchCal(d){
+  const gainEl=document.getElementById('pmGainVal');
+  const statusEl=document.getElementById('matchStatus');
+  const btn=document.getElementById('matchBtn');
+  if(!gainEl) return;
+  const g=(d.pmGain!==undefined)?d.pmGain:1;
+  const off=(d.pmOff!==undefined)?d.pmOff:0;
+  gainEl.textContent = (Math.abs(g-1)<0.005 && Math.abs(off)<0.05)
+    ? 'none'
+    : '(post '+(off>=0?'-':'+')+Math.abs(off).toFixed(1)+') x '+g.toFixed(3);
+  if(d.matchCal){
+    const m=Math.floor(d.matchSecs/60), sec=d.matchSecs%60;
+    statusEl.textContent='Measuring — '+m+'m '+String(sec).padStart(2,'0')+'s remaining';
+    statusEl.style.color='var(--accent)';
+    btn.disabled=true; btn.textContent='Measuring...';
+  } else {
+    btn.disabled=false; btn.textContent='Run matching';
+    if(d.matchMsg){
+      statusEl.textContent=d.matchMsg;
+      // A rejected run means the gap is mechanical, not sensor variation
+      statusEl.style.color=d.matchMsg.indexOf('Out of range')>=0||d.matchMsg.indexOf('Not enough')>=0||d.matchMsg.indexOf('Too little')>=0
+        ? 'var(--danger)' : 'var(--hint)';
+    }
+  }
+}
 
-// ── Render ────────────────────────────────────────────────
+function confirmFactoryReset(){if(!confirm('FACTORY RESET — clears everything?'))return;if(!confirm('Last chance.'))return;fetch('/factory/reset?confirm=yes').then(()=>showToast('Resetting...',5000)).catch(()=>{});}
+
+function submitBug(){
+  const subject=document.getElementById('bugSubject').value.trim();
+  const body=document.getElementById('bugBody').value.trim();
+  const email=document.getElementById('bugEmail').value.trim();
+  const status=document.getElementById('bugStatus');
+  if(!subject||!body){status.textContent='Please fill in a description and details.';status.style.color='var(--danger)';return;}
+  const devName=document.getElementById('infoName').textContent||'unknown';
+  const uptime=document.getElementById('infoUptime').textContent||'unknown';
+  const fullBody=body+'\n\n---\nDevice: '+devName+'\nUptime: '+uptime+(email?'\nReply to: '+email:'');
+  // CHANGE: replace YOUREMAIL@HERE.COM with your email address
+  const mailto='mailto:vlottizmain@gmail.com?subject='+encodeURIComponent('[VAF Bug] '+subject)+'&body='+encodeURIComponent(fullBody);
+  window.location.href=mailto;
+  status.textContent='Opening email client...';
+  status.style.color='var(--accent)';
+  setTimeout(()=>{status.textContent='';},3000);
+}
+function startWarmupUI(){if(!confirm('Start sensor warmup?\n\nData logging pauses for 30 seconds.'))return;fetch('/warmup/start').then(r=>r.json()).then(()=>{addAlert('Sensor warmup started — 30s pause','warn');}).catch(()=>showToast('Error'));}
+
+// ── Freeze shading plugin ────────────────────────────────────
+function buildFreezeRegions(arr){
+  const r=[];let in_=false,s=0;
+  for(let i=0;i<arr.length;i++){
+    if(arr[i]&&!in_){in_=true;s=i;}
+    if(!arr[i]&&in_){in_=false;r.push({start:s,end:i-1});}
+  }
+  if(in_)r.push({start:s,end:arr.length-1});
+  return r;
+}
+function updateGasFreezeShading(){
+  if(!chartGas) return;
+  chartGas._freezeRegions=buildFreezeRegions(bme_frozen);
+  chartGas._freezeTotal=bme_frozen.length;
+  chartGas.update('none');
+}
+const freezeShadingPlugin={
+  id:'freezeShading',
+  afterDraw(chart){
+    if(!chart._freezeRegions?.length) return;
+    const {ctx,chartArea:{left,right,top,bottom}}=chart;
+    const total=chart._freezeTotal||chart.data.labels.length;
+    if(!total) return;
+    const w=right-left;
+    ctx.save();
+    ctx.fillStyle='rgba(212,150,58,0.2)';
+    for(const r of chart._freezeRegions){
+      const x0=left+(r.start/total)*w;
+      const x1=left+((r.end+1)/total)*w;
+      ctx.fillRect(x0,top,Math.max(x1-x0,2),bottom-top);
+    }
+    // Subtle amber border on frozen zones
+    ctx.strokeStyle='rgba(212,150,58,0.35)';
+    ctx.lineWidth=1;
+    for(const r of chart._freezeRegions){
+      const x0=left+(r.start/total)*w;
+      const x1=left+((r.end+1)/total)*w;
+      ctx.strokeRect(x0,top,Math.max(x1-x0,2),bottom-top);
+    }
+    ctx.restore();
+  }
+};
+Chart.register(freezeShadingPlugin);
+
+// ── Main render ──────────────────────────────────────────────
 function render(d){
-  const now=Date.now();
-  document.getElementById('statusLabel').textContent='live';
-  document.getElementById('statusDot').className='status-dot';
   document.getElementById('pageTitle').textContent=d.name||'Air Filter';
   document.getElementById('spikeAlert').classList.toggle('visible',d.spike);
 
-  // Only calculate efficiency when pre-filter PM is high enough to be meaningful
-  const effValid = d.pm1_25 > 0;
-  const eff = effValid ? Math.min(100,Math.max(0,(1-d.pm2_25/d.pm1_25)*100)) : null;
-  const ec = eff!==null ? getEffColor(eff) : (isDark?'#3e2d1e':'#bfaf9c');
-
+  // PM — require at least 5 μg/m³ on pre-filter to avoid startup noise skewing efficiency
+  // Below this there isn't enough incoming dust for "how much was removed" to
+  // mean anything - the ratio is mostly counting noise. Gate on PRE only: a low
+  // POST with a healthy pre is the filter working, and worth showing.
+  const EFF_MIN_PRE=15;
+  const effValid=d.pm1_25>=EFF_MIN_PRE;
+  const eff=effValid?Math.min(100,Math.max(0,(1-d.pm2_25/d.pm1_25)*100)):null;
+  const ec=eff!==null?getEffColor(eff):(isDark?'#3e2d1e':'#bfaf9c');
   document.getElementById('pm1Val').textContent=d.pm1_25;document.getElementById('pm2Val').textContent=d.pm2_25;
   document.getElementById('pm1_1').textContent=d.pm1_1;document.getElementById('pm1_10').textContent=d.pm1_10;
   document.getElementById('pm2_1').textContent=d.pm2_1;document.getElementById('pm2_10').textContent=d.pm2_10;
   document.getElementById('arc1').style.strokeDashoffset=arcOffset(d.pm1_25,PM_MAX);
   document.getElementById('arc2').style.strokeDashoffset=arcOffset(d.pm2_25,PM_MAX);
   document.getElementById('arc1').style.stroke=ec;document.getElementById('arc2').style.stroke=ec;
+  const effNote=document.getElementById('effNote');
   if(eff!==null){
     document.getElementById('effVal').textContent=eff.toFixed(1)+'%';
     document.getElementById('effBar').style.width=eff+'%';
     document.getElementById('effBar').style.background=ec;
+    effNote.style.display='none';
   } else {
     document.getElementById('effVal').textContent='N/A';
     document.getElementById('effBar').style.width='0%';
-    document.getElementById('effBar').style.background='var(--track)';
+    effNote.textContent='Air is already clean — incoming dust is below '+EFF_MIN_PRE+' µg/m³, too little to measure removal against. Efficiency returns when there is something to filter.';
+    effNote.style.display='block';
   }
+  if(d.effTrend!==undefined&&d.effTrend!==null) updateEffTrend(d.effTrend, d.effTrendDays||0);
   document.getElementById('s1dot').className='sensor-status'+(d.s1ok?'':' bad');
   document.getElementById('s2dot').className='sensor-status'+(d.s2ok?'':' bad');
 
-  document.getElementById('aqVal').textContent=Math.round(d.aq);
-  document.getElementById('tempVal').textContent=displayTemp(d.temp);
+  // Metrics — temp/hum/pressure/AQ all come from the BME680
+  const _bmeUp = d.bmeOk!==false;
+  document.getElementById('aqVal').textContent=_bmeUp?Math.round(d.aq):'--';
+  document.getElementById('tempVal').textContent=_bmeUp?displayTemp(d.temp):'--';
   document.getElementById('tempUnit').textContent=tempUnit();
-  document.getElementById('humVal').textContent=Math.round(d.hum);
-  document.getElementById('pressVal').textContent=displayPress(d.pressure);
+  document.getElementById('humVal').textContent=_bmeUp?Math.round(d.hum):'--';
+  document.getElementById('pressVal').textContent=_bmeUp?displayPress(d.pressure):'--';
   document.getElementById('pressUnitLabel').textContent=pressUnit();
 
-  const gasIdx=d.gasBase/d.gasRes,gasAq=Math.min(100,Math.max(0,100/gasIdx)),gc=getGasColor(gasAq);
-  document.getElementById('gasRes').textContent=(d.gasRes/1000).toFixed(1);
-  document.getElementById('gasBase').textContent=(d.gasBase/1000).toFixed(1);
-  document.getElementById('gasIdx').textContent=gasIdx.toFixed(2);
-  document.getElementById('gasBar').style.width=gasAq.toFixed(1)+'%';document.getElementById('gasBar').style.background=gc.bar;
-  document.getElementById('gasAqPct').textContent=Math.round(gasAq)+'%';
-  const badge=document.getElementById('gasBadge');badge.textContent=gc.label;badge.style.background=gc.bg;badge.style.color=gc.txt;
+  // VOC — blank everything out when the sensor isn't responding
+  const bmeUp = d.bmeOk!==false;
+  const offChip=document.getElementById('vocOfflineChip');
+  if(bmeUp){ offChip.classList.remove('visible'); } else { offChip.classList.add('visible'); }
 
-  const fanPct=Math.round((d.duty/255)*100);
-  if(mode==='auto'){document.getElementById('fanRpm').textContent=fanPct;document.getElementById('fanUnit').textContent='%';document.getElementById('fanSlider').value=d.rpm;}
+  const vc=getVocColor(d.aq);
+  document.getElementById('vocScoreNum').textContent=bmeUp?Math.round(d.aq)+'%':'--';
+  const badge=document.getElementById('vocBadge');
+  badge.textContent=bmeUp?vc.label:'offline';
+  badge.style.background=bmeUp?vc.bg:'transparent';
+  badge.style.color=bmeUp?vc.txt:'var(--hint)';
+  document.getElementById('vocFastNum').textContent=bmeUp?(d.gasFast/1000).toFixed(1):'--';
+  document.getElementById('vocSlowNum').textContent=bmeUp?(d.gasSlow/1000).toFixed(1):'--';
+  document.getElementById('vocRecordNum').textContent=bmeUp?(d.gasRecord/1000).toFixed(1):'--';
+  document.getElementById('vocBar').style.width=bmeUp?d.aq+'%':'0%';
+  document.getElementById('vocBar').style.background=vc.bar;
+  document.getElementById('vocBarPct').textContent=bmeUp?Math.round(d.aq)+'%':'--%';
+  const freezeChip=document.getElementById('vocFreezeChip');
+  if(d.vocFrozen&&bmeUp){ freezeChip.classList.add('visible'); } else { freezeChip.classList.remove('visible'); }
+  document.getElementById('vocCalibChip').classList.toggle('visible',!d.vocCalibrated&&bmeUp);
+  document.getElementById('vocCalibSub').textContent=d.vocCalibrated?'':Math.min(100,Math.round((d.vocAccumHours/24)*100))+'% cal';
 
+  // Fan + perf mode sync from firmware
+  if(mode==='auto'){
+    document.getElementById('fanRpm').textContent=Math.round((d.duty/255)*100);
+    document.getElementById('fanUnit').textContent='%';
+    document.getElementById('fanSlider').value=d.rpm;
+  }
+  if(d.fanPerf&&d.fanPerf!==perfMode){
+    perfMode=d.fanPerf;
+    ['btnSilent','btnNormal','btnScrub'].forEach(id=>document.getElementById(id).classList.remove('active'));
+    document.getElementById(perfMode==='silent'?'btnSilent':perfMode==='scrub'?'btnScrub':'btnNormal').classList.add('active');
+  }
+  // Sync PM source from firmware
+  if(d.fanPmSrc&&d.fanPmSrc!==pmSrc){
+    pmSrc=d.fanPmSrc;
+    ['btnPm1','btnPm25','btnPm10','btnPmAuto'].forEach(id=>document.getElementById(id).classList.remove('active'));
+    const idMap={pm1:'btnPm1',pm25:'btnPm25',pm10:'btnPm10',auto:'btnPmAuto'};
+    if(idMap[pmSrc]) document.getElementById(idMap[pmSrc]).classList.add('active');
+    document.getElementById('autotrackBox').classList.toggle('visible',pmSrc==='auto');
+  }
+  // Auto-track live status box
+  if(pmSrc==='auto'&&d.fanAutoTracking){
+    const tracked=d.fanAutoTracking; // "pm1"|"pm25"|"pm10"
+    const valMap={pm1:d.pm1_1,pm25:d.pm1_25,pm10:d.pm1_10};
+    const labelMap={pm1:'PM1',pm25:'PM2.5',pm10:'PM10'};
+    const curVal=valMap[tracked]??'--';
+    const delta=d.fanAutoTrackDelta??0;
+    const arrow=document.getElementById('autotrackArrow');
+    document.getElementById('autotrackVal').textContent=curVal;
+    document.getElementById('autotrackTag').textContent=labelMap[tracked]??tracked;
+    if(delta>5){arrow.textContent='↑';arrow.className='autotrack-arrow spiking';}
+    else if(delta>0){arrow.textContent='↑';arrow.className='autotrack-arrow';}
+    else if(delta<-2){arrow.textContent='↓';arrow.className='autotrack-arrow falling';}
+    else{arrow.textContent='→';arrow.className='autotrack-arrow falling';}
+  }
+
+  // Device tab
   const fp=parseFloat(d.filterPct),fap=parseFloat(d.fanPct);
-  document.getElementById('filterPctLabel').textContent=fp.toFixed(1)+'%';
-  document.getElementById('filterLifeBar').style.width=fp+'%';document.getElementById('filterLifeBar').style.background=getLifeColor(fp);
-  document.getElementById('filterHrsVal').textContent=fmtHrs(d.filterHrs);
-  document.getElementById('filterHrsVal').className='health-val'+(fp<20?' danger':fp<50?' warn':'');
-  document.getElementById('fanPctLabel').textContent=fap.toFixed(1)+'%';
-  document.getElementById('fanLifeBar').style.width=fap+'%';document.getElementById('fanLifeBar').style.background=getLifeColor(fap);
-  document.getElementById('totalHrsVal').textContent=fmtHrs(d.totalHrs);
-  document.getElementById('totalHrsVal').className='health-val'+(fap<20?' danger':fap<50?' warn':'');
+  document.getElementById('filterPctLabel').textContent=fp.toFixed(1)+'%';document.getElementById('filterLifeBar').style.width=fp+'%';document.getElementById('filterLifeBar').style.background=getLifeColor(fp);
+  document.getElementById('filterHrsVal').textContent=fmtHrs(d.filterHrs);document.getElementById('filterHrsVal').className='health-val'+(fp<20?' danger':fp<50?' warn':'');
+  document.getElementById('fanPctLabel').textContent=fap.toFixed(1)+'%';document.getElementById('fanLifeBar').style.width=fap+'%';document.getElementById('fanLifeBar').style.background=getLifeColor(fap);
+  document.getElementById('totalHrsVal').textContent=fmtHrs(d.totalHrs);document.getElementById('totalHrsVal').className='health-val'+(fap<20?' danger':fap<50?' warn':'');
   document.getElementById('infoName').textContent=d.name;
-  document.getElementById('infoMdns').textContent='http://'+d.mdns+'.local';
-  document.getElementById('infoIp').textContent=d.ip;
-  document.getElementById('infoRssi').textContent=rssiLabel(d.rssi);
   document.getElementById('infoUptime').textContent=fmtUptime(d.uptime);
 
+  updateNetworkTab(d);
+  updateWarmupOverlay(d);
   checkAlerts(d);
 
-  if(now-lastPmSample>=30000){
-    lastPmSample=now;const lbl=fmtLocalTime(new Date());
+  // Chart data accumulation
+  const now=Date.now();
+  if(now-lastPmSampleTs>=30000){
+    lastPmSampleTs=now;const lbl=fmtLocalTime(new Date());
     pre_pm1.push(d.pm1_1);pre_pm25.push(d.pm1_25);pre_pm10.push(d.pm1_10);
     post_pm1.push(d.pm2_1);post_pm25.push(d.pm2_25);post_pm10.push(d.pm2_10);pmLabels.push(lbl);
     if(pre_pm1.length>PM_HIST){pre_pm1.shift();pre_pm25.shift();pre_pm10.shift();post_pm1.shift();post_pm25.shift();post_pm10.shift();pmLabels.shift();}
-    chartPre.data.labels=pmLabels;chartPre.data.datasets[0].data=pre_pm1;chartPre.data.datasets[1].data=pre_pm25;chartPre.data.datasets[2].data=pre_pm10;chartPre.update('none');
-    chartPost.data.labels=pmLabels;chartPost.data.datasets[0].data=post_pm1;chartPost.data.datasets[1].data=post_pm25;chartPost.data.datasets[2].data=post_pm10;chartPost.update('none');
-    if(eff!==null) updateEffTrend(eff);
+    if(eff!==null){eff_today.push(parseFloat(eff.toFixed(1)));eff_today_labels.push(lbl);if(eff_today.length>EFF_TODAY_MAX){eff_today.shift();eff_today_labels.shift();}}
+    applyGraphRanges();
   }
-  if(now-lastBmeSample>=300000){
-    lastBmeSample=now;const lbl=fmtLocalTime(new Date());
-    bme_temp.push(parseFloat(d.temp.toFixed(1)));
-    bme_hum.push(parseFloat(d.hum.toFixed(1)));
-    bme_press.push(parseFloat(d.pressure.toFixed(1)));
-    bme_gas.push(parseFloat((d.gasRes/1000).toFixed(1)));
-    bmeLabels.push(lbl);
-    if(bme_temp.length>BME_HIST){bme_temp.shift();bme_hum.shift();bme_press.shift();bme_gas.shift();bmeLabels.shift();}
-    const dispTemp=bme_temp.map(f=>isCelsius?parseFloat(((f-32)*5/9).toFixed(1)):f);
-    const dispPress=bme_press.map(h=>isInHg?parseFloat((h*0.02953).toFixed(2)):h);
-    chartTempHum.data.labels=bmeLabels;chartTempHum.data.datasets[0].data=dispTemp;chartTempHum.data.datasets[1].data=bme_hum;chartTempHum.update('none');
-    chartGas.data.labels=bmeLabels;chartGas.data.datasets[0].data=bme_gas;chartGas.update('none');
-    chartPress.data.labels=bmeLabels;chartPress.data.datasets[0].data=dispPress;chartPress.update('none');
+  if(now-lastBmeSampleTs>=300000 && d.bmeOk!==false){
+    lastBmeSampleTs=now;const lbl=fmtLocalTime(new Date());
+    bme_temp.push(parseFloat(d.temp.toFixed(1)));bme_hum.push(parseFloat(d.hum.toFixed(1)));bme_press.push(parseFloat(d.pressure.toFixed(1)));
+    bme_gasFast.push(parseFloat((d.gasFast/1000).toFixed(1)));bme_gasSlow.push(parseFloat((d.gasSlow/1000).toFixed(1)));bme_frozen.push(d.vocFrozen?1:0);bmeLabels.push(lbl);
+    if(bme_temp.length>BME_HIST){bme_temp.shift();bme_hum.shift();bme_press.shift();bme_gasFast.shift();bme_gasSlow.shift();bme_frozen.shift();bmeLabels.shift();}
+    if(window._chartsMissing){
+      if(chartTempHum){ chartTempHum._labels=bmeLabels; chartTempHum._datasets[0].data=bme_temp.map(f=>isCelsius?parseFloat(((f-32)*5/9).toFixed(1)):f); chartTempHum._datasets[1].data=bme_hum; chartTempHum.update(); }
+      if(chartGas){ chartGas._labels=bmeLabels; chartGas._datasets[0].data=bme_gasFast; chartGas._datasets[1].data=bme_gasSlow; chartGas._opts.frozen=bme_frozen; chartGas.update(); }
+      if(chartPress){ chartPress._labels=bmeLabels; chartPress._datasets[0].data=bme_press; chartPress.update(); }
+    } else {
+      if(chartTempHum){chartTempHum.data.labels=bmeLabels;chartTempHum.data.datasets[0].data=bme_temp.map(f=>isCelsius?parseFloat(((f-32)*5/9).toFixed(1)):f);chartTempHum.data.datasets[1].data=bme_hum;chartTempHum.update('none');}
+      if(chartGas){chartGas.data.labels=bmeLabels;chartGas.data.datasets[0].data=bme_gasFast;chartGas.data.datasets[1].data=bme_gasSlow;updateGasFreezeShading();}
+      if(chartPress){chartPress.data.labels=bmeLabels;chartPress.data.datasets[0].data=bme_press.map(h=>isInHg?parseFloat((h*0.02953).toFixed(2)):h);chartPress.update('none');}
+    }
   }
 }
+
+// ── Poll loop — chained setTimeout so next tick only fires after previous completes.
+// AbortController kills any fetch that hangs >30s (dead packet detector).
+const TICK_INTERVAL = 1000;   // target ms between ticks
+const FETCH_TIMEOUT = 30000;  // abort after 30s with no response
+let _tickActive = false;
 
 async function liveTick(){
-  try{const res=await fetch('/data');const data=await res.json();render(data);}
-  catch(e){document.getElementById('statusLabel').textContent='offline';document.getElementById('statusDot').className='status-dot offline';}
-}
-
-// ── Charts ────────────────────────────────────────────────
-const chartOpts={type:'line',options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{x:{display:true,grid:{color:'rgba(191,175,156,0.4)'},ticks:{color:'#a89080',font:{family:'DM Mono',size:9},maxTicksLimit:6,maxRotation:0}},y:{display:true,grid:{color:'rgba(191,175,156,0.4)'},ticks:{color:'#a89080',font:{family:'DM Mono',size:9}},min:0}}}};
-const chartPre=new Chart(document.getElementById('chartPre').getContext('2d'),{...chartOpts,data:{labels:[],datasets:[{label:'PM1',data:[],borderColor:'#3d6b2e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false},{label:'PM2.5',data:[],borderColor:'#7a4a1e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false},{label:'PM10',data:[],borderColor:'#a89080',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false}]}});
-const chartPost=new Chart(document.getElementById('chartPost').getContext('2d'),{...chartOpts,data:{labels:[],datasets:[{label:'PM1',data:[],borderColor:'#3d6b2e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false},{label:'PM2.5',data:[],borderColor:'#7a4a1e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false},{label:'PM10',data:[],borderColor:'#a89080',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false}]}});
-const chartTempHum=new Chart(document.getElementById('chartTempHum').getContext('2d'),{...chartOpts,data:{labels:[],datasets:[{label:'Temp °F',data:[],borderColor:'#7a4a1e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false},{label:'Humidity%',data:[],borderColor:'#3d6b2e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false}]}});
-const chartGas=new Chart(document.getElementById('chartGas').getContext('2d'),{...chartOpts,data:{labels:[],datasets:[{label:'Gas kΩ',data:[],borderColor:'#a89080',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false}]}});
-const chartPress=new Chart(document.getElementById('chartPress').getContext('2d'),{...chartOpts,data:{labels:[],datasets:[{label:'Pressure hPa',data:[],borderColor:'#7a4a1e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false}]}});
-const chartEffToday=new Chart(document.getElementById('chartEffToday').getContext('2d'),{...chartOpts,data:{labels:[],datasets:[{label:'Efficiency %',data:[],borderColor:'#7a4a1e',borderWidth:1.5,pointRadius:2,tension:0.3,fill:false}]},options:{...chartOpts.options,scales:{...chartOpts.options.scales,y:{...chartOpts.options.scales.y,min:0,max:100}}}});
-const chartEffWeek=new Chart(document.getElementById('chartEffWeek').getContext('2d'),{type:'bar',data:{labels:[],datasets:[{label:'Daily Avg %',data:[],backgroundColor:'rgba(61,107,46,0.6)',borderColor:'#3d6b2e',borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{x:{display:true,grid:{color:'rgba(191,175,156,0.4)'},ticks:{color:'#a89080',font:{family:'DM Mono',size:9}}},y:{display:true,grid:{color:'rgba(191,175,156,0.4)'},ticks:{color:'#a89080',font:{family:'DM Mono',size:9}},min:0,max:100}}}});
-
-// ── Load history on boot ──────────────────────────────────
-async function loadHistory(){
+  if(_tickActive) return; // guard against overlap on first manual call
+  _tickActive = true;
+  const t0 = Date.now();
+  const controller = new AbortController();
+  const abortTimer = setTimeout(()=>{
+    controller.abort();
+    console.warn('liveTick: fetch aborted after 30s');
+  }, FETCH_TIMEOUT);
   try{
-    const res=await fetch('/history');const h=await res.json();
-    if(!h.pm_ts||h.pm_ts.length===0)return;
-    const pmLbls=h.pm_ts.map(t=>{const d=new Date(t*1000);return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});});
-    const bmeLbls=h.bme_ts.map(t=>{const d=new Date(t*1000);return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});});
-    pre_pm1=h.re1||h.pre1;pre_pm25=h.pre25;pre_pm10=h.pre10;post_pm1=h.post1;post_pm25=h.post25;post_pm10=h.post10;pmLabels=pmLbls;
-    bme_temp=h.temp;bme_hum=h.hum;bme_press=h.press;bme_gas=h.gas;bmeLabels=bmeLbls;
-    const dispTemp=bme_temp.map(f=>isCelsius?parseFloat(((f-32)*5/9).toFixed(1)):f);
-    const dispPress=bme_press.map(hh=>isInHg?parseFloat((hh*0.02953).toFixed(2)):hh);
-    chartPre.data.labels=pmLabels;chartPre.data.datasets[0].data=pre_pm1;chartPre.data.datasets[1].data=pre_pm25;chartPre.data.datasets[2].data=pre_pm10;chartPre.update('none');
-    chartPost.data.labels=pmLabels;chartPost.data.datasets[0].data=post_pm1;chartPost.data.datasets[1].data=post_pm25;chartPost.data.datasets[2].data=post_pm10;chartPost.update('none');
-    chartTempHum.data.labels=bmeLabels;chartTempHum.data.datasets[0].data=dispTemp;chartTempHum.data.datasets[1].data=bme_hum;chartTempHum.update('none');
-    chartGas.data.labels=bmeLabels;chartGas.data.datasets[0].data=bme_gas;chartGas.update('none');
-    chartPress.data.labels=bmeLabels;chartPress.data.datasets[0].data=dispPress;chartPress.update('none');
-    lastPmSample=Date.now();lastBmeSample=Date.now();
-    console.log('History loaded —',pmLabels.length,'PM,',bmeLbls.length,'BME points');
-  }catch(e){console.log('No history:',e);}
+    const res = await fetch('/data', {signal: controller.signal});
+    clearTimeout(abortTimer);
+    render(await res.json());
+  } catch(e){
+    clearTimeout(abortTimer);
+    if(e.name==='AbortError'){
+      // Dead packet — mark offline, skip this cycle
+      document.getElementById('statusLabel').textContent='timeout';
+      document.getElementById('statusDot').className='status-dot offline';
+    } else {
+      document.getElementById('statusLabel').textContent='offline';
+      document.getElementById('statusDot').className='status-dot offline';
+    }
+  } finally {
+    _tickActive = false;
+    // Schedule next tick — subtract elapsed time so we stay close to 1s cadence
+    const elapsed = Date.now() - t0;
+    const delay = Math.max(0, TICK_INTERVAL - elapsed);
+    setTimeout(liveTick, delay);
+  }
 }
 
-setInterval(liveTick,POLL_MS);
+async function loadEffHistory(){
+  try{const h=await(await fetch('/eff/history')).json();
+    if(h.today?.length){eff_today_labels=h.today_ts.map(t=>fmtUnixTime(t));eff_today=h.today;}
+    if(h.week?.length&&chartEffWeek){eff_week_labels=h.week_ts.map(t=>new Date(t*1000).toLocaleDateString([],{month:'short',day:'numeric'}));eff_week=h.week;chartEffWeek.data.labels=eff_week_labels;chartEffWeek.data.datasets[0].data=eff_week;chartEffWeek.update('none');}
+    applyGraphRanges();
+  }catch(e){}
+}
+
+async function loadHistory(){
+  try{const h=await(await fetch('/history')).json();
+    if(!h.pm_ts?.length)return;
+    pre_pm1=h.pre1;pre_pm25=h.pre25;pre_pm10=h.pre10;post_pm1=h.post1;post_pm25=h.post25;post_pm10=h.post10;pmLabels=h.pm_ts.map(t=>fmtUnixTime(t));
+    bme_temp=h.temp;bme_hum=h.hum;bme_press=h.press;bme_gasFast=h.gasFast;bme_gasSlow=h.gasSlow;bme_frozen=h.frozen||[];bmeLabels=h.bme_ts.map(t=>fmtUnixTime(t));
+    applyGraphRanges();
+    if(window._chartsMissing){
+      if(chartTempHum){ chartTempHum._labels=bmeLabels; chartTempHum._datasets[0].data=bme_temp; chartTempHum._datasets[1].data=bme_hum; chartTempHum.update(); }
+      if(chartGas){ chartGas._labels=bmeLabels; chartGas._datasets[0].data=bme_gasFast; chartGas._datasets[1].data=bme_gasSlow; chartGas._opts.frozen=bme_frozen; chartGas.update(); }
+      if(chartPress){ chartPress._labels=bmeLabels; chartPress._datasets[0].data=bme_press; chartPress.update(); }
+    } else {
+      if(chartTempHum){chartTempHum.data.labels=bmeLabels;chartTempHum.data.datasets[0].data=bme_temp;chartTempHum.data.datasets[1].data=bme_hum;chartTempHum.update('none');}
+      if(chartGas){chartGas.data.labels=bmeLabels;chartGas.data.datasets[0].data=bme_gasFast;chartGas.data.datasets[1].data=bme_gasSlow;updateGasFreezeShading();}
+      if(chartPress){chartPress.data.labels=bmeLabels;chartPress.data.datasets[0].data=bme_press;chartPress.update('none');}
+    }
+  }catch(e){}
+}
+
+function exportCSV(){let csv='Timestamp,Pre_PM1,Pre_PM2.5,Pre_PM10,Post_PM1,Post_PM2.5,Post_PM10\n';for(let i=0;i<pmLabels.length;i++)csv+=`${pmLabels[i]},${pre_pm1[i]||''},${pre_pm25[i]||''},${pre_pm10[i]||''},${post_pm1[i]||''},${post_pm25[i]||''},${post_pm10[i]||''}\n`;csv+='\nTimestamp,Temp,Hum,Pressure,Gas_Fast_kOhm,Gas_Slow_kOhm,Frozen\n';for(let i=0;i<bmeLabels.length;i++)csv+=`${bmeLabels[i]},${bme_temp[i]||''},${bme_hum[i]||''},${bme_press[i]||''},${bme_gasFast[i]||''},${bme_gasSlow[i]||''},${bme_frozen[i]||0}\n`;const blob=new Blob([csv],{type:'text/csv'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='airfilter_data.csv';a.click();URL.revokeObjectURL(url);showToast('CSV exported!');}
+
+initTimeFormatBtns();
+// Chart.js options (used when online)
+const chartOpts={type:'line',options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{x:{display:true,grid:{color:'rgba(191,175,156,0.4)'},ticks:{color:'#a89080',font:{family:'DM Mono',size:9},maxTicksLimit:6,maxRotation:0}},y:{display:true,grid:{color:'rgba(191,175,156,0.4)'},ticks:{color:'#a89080',font:{family:'DM Mono',size:9}},min:0}}}};
+
+// Helpers to build chart objects regardless of which renderer is active
+function _makeOrSvg(canvasId, chartjsConfig, svgDatasets, svgOpts){
+  if(!window._chartsMissing){
+    return new Chart(document.getElementById(canvasId).getContext('2d'), chartjsConfig);
+  } else {
+    // Replace canvas with a plain div for SVG rendering
+    const canvas = document.getElementById(canvasId);
+    const div = document.createElement('div');
+    div.id = canvasId + '_svg';
+    div.style.cssText = 'width:100%;height:100%;';
+    canvas.parentNode.replaceChild(div, canvas);
+    return window._makeSvgChart(div, svgDatasets, [], svgOpts);
+  }
+}
+
+const _charts = true; // always true — either Chart.js or SVG renderer handles it
+
+const chartPre=_makeOrSvg('chartPre',
+  {...chartOpts,data:{labels:[],datasets:[{label:'PM1',data:[],borderColor:'#3d6b2e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false},{label:'PM2.5',data:[],borderColor:'#7a4a1e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false},{label:'PM10',data:[],borderColor:'#a89080',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false}]}},
+  [{data:[],color:'#3d6b2e'},{data:[],color:'#7a4a1e'},{data:[],color:'#a89080'}], {});
+
+const chartPost=_makeOrSvg('chartPost',
+  {...chartOpts,data:{labels:[],datasets:[{label:'PM1',data:[],borderColor:'#3d6b2e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false},{label:'PM2.5',data:[],borderColor:'#7a4a1e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false},{label:'PM10',data:[],borderColor:'#a89080',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false}]}},
+  [{data:[],color:'#3d6b2e'},{data:[],color:'#7a4a1e'},{data:[],color:'#a89080'}], {});
+
+const chartTempHum=_makeOrSvg('chartTempHum',
+  {...chartOpts,data:{labels:[],datasets:[{label:'Temp',data:[],borderColor:'#7a4a1e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false},{label:'Hum%',data:[],borderColor:'#3d6b2e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false}]}},
+  [{data:[],color:'#7a4a1e'},{data:[],color:'#3d6b2e'}], {});
+
+const chartGas=_makeOrSvg('chartGas',
+  {...chartOpts,data:{labels:[],datasets:[{label:'Now',data:[],borderColor:'#7a4a1e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false},{label:'7-day avg',data:[],borderColor:'#3d6b2e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false,borderDash:[4,3]}]}},
+  [{data:[],color:'#7a4a1e'},{data:[],color:'#3d6b2e'}], {});
+
+const chartPress=_makeOrSvg('chartPress',
+  {...chartOpts,data:{labels:[],datasets:[{label:'Pressure',data:[],borderColor:'#7a4a1e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false}]}},
+  [{data:[],color:'#7a4a1e'}], {});
+
+const chartEffToday=_makeOrSvg('chartEffToday',
+  {...chartOpts,data:{labels:[],datasets:[{label:'Eff %',data:[],borderColor:'#7a4a1e',borderWidth:1.5,pointRadius:2,tension:0.3,fill:false}]},options:{...chartOpts.options,scales:{...chartOpts.options.scales,y:{...chartOpts.options.scales.y,min:0,max:100}}}},
+  [{data:[],color:'#7a4a1e'}], {yMin:0,yMax:100});
+
+const chartEffWeek=window._chartsMissing ? null : new Chart(document.getElementById('chartEffWeek').getContext('2d'),{type:'bar',data:{labels:[],datasets:[{label:'Daily Avg %',data:[],backgroundColor:'rgba(61,107,46,0.6)',borderColor:'#3d6b2e',borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{x:{display:true,grid:{color:'rgba(191,175,156,0.4)'},ticks:{color:'#a89080',font:{family:'DM Mono',size:9}}},y:{display:true,grid:{color:'rgba(191,175,156,0.4)'},ticks:{color:'#a89080',font:{family:'DM Mono',size:9}},min:0,max:100}}}});
+
 loadHistory();
 loadEffHistory();
-liveTick();
+liveTick(); // starts the chained setTimeout loop
 
-
-//   python -c "import littlefs; fs = littlefs.LittleFS(block_size=4096, block_count=32); f = fs.open('/index.html', 'wb'); f.write(open('index.html', 'rb').read()); f.close(); f = fs.open('/manifest.json', 'wb'); f.write(open('manifest.json', 'rb').read()); f.close(); open('littlefs.bin', 'wb').write(bytes(fs.context.buffer))"
-//   python -m esptool --chip esp32c6 --port COM12 --baud 921600 write-flash 0x3D0000 littlefs.bin
-
+// ═══════════════════════════════════════════════════════════════
+// UPLOAD INSTRUCTIONS — run from:
+// CD data folder
+//
+// PARTITION: Default 4MB with spiffs (1.2MB APP / 1.5MB SPIFFS)
+// Tools → Partition Scheme → "Default 4MB with spiffs" in Arduino IDE
+//
+// STEP 1 — Full flash erase (only needed after partition scheme change):
+//   python -m esptool --chip esp32c6 --port COM12 --baud 921600 erase_flash
+//
+// STEP 2 — Upload firmware (Arduino IDE):
+//   Sketch → Upload
+//
+// STEP 3 — Build LittleFS image:
+//   "C:\Users\nick\AppData\Local\Arduino15\packages\esp32\tools\mklittlefs\4.0.2-db0513a\mklittlefs.exe" -c . -p 256 -b 4096 -s 1441792 littlefs.bin
+//
+// STEP 4 — Flash LittleFS:
+//   python -m esptool --chip esp32c6 --port COM12 --baud 921600 write-flash 0x290000 littlefs.bin
+//
+// NOTE: Steps 1+2 only needed when changing firmware or partition scheme.
+//       Steps 3+4 only needed when changing index.html or manifest.json.
+// ═══════════════════════════════════════════════════════════════
 </script>
-</body>
-</html>
+
+</body></html>
