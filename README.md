@@ -28,9 +28,10 @@ Smart air filter monitor built on the **ESP32-C6** with a web dashboard served d
 
 | Part | Pin | ESP32-C6 |
 |---|---|---|
-| PMS7003M #1 (pre-HEPA, intake side) | TX | GPIO 3 |
-| PMS7003M #2 (post-HEPA) | TX | GPIO 4 |
-| PMS7003M (both) | VCC / GND | 5V / GND (RX, SET, RESET unconnected) |
+| PMS7003M #1 (pre-HEPA, intake side) | TX (yellow) | GPIO 3 |
+| PMS7003M #2 (post-HEPA) | TX (yellow) | GPIO 4 |
+| PMS7003M (both) | VCC (red) / GND (black) | 5V / GND |
+| PMS7003M (both) | RX (white) | not connected |
 | BME680 | VIN / GND | 3V3 / GND |
 | BME680 | SDA / SCL | GPIO 6 / GPIO 7 |
 | Noctua fan | PWM (blue) | GPIO 2 (25 kHz) |
@@ -41,6 +42,15 @@ Smart air filter monitor built on the **ESP32-C6** with a web dashboard served d
 Board: **ESP32-C6-DevKitC-1**. Everything except GPIO 9 is on the left header. The board's printed SDA/SCL (GPIO 23/22) are not used; the firmware uses GPIO 6/7.
 
 Tie all grounds together (12V supply, 5V source, ESP32). Never connect fan TACH or PWM to 12V.
+
+### PMS7003M via the G7 4-pin breakout
+Each sensor plugs into a G7 adapter board and is wired from its 4-pin header (TX, RX, VCC, GND). Use the pin **marked TX** on the breakout: it is the sensor's output and goes to the ESP32. With the sensor powered, TX idles at ~3.3 V and dips briefly about once a second as frames go out. Leave RX unconnected, since the firmware never sends commands to the sensor.
+
+### Troubleshooting the PM sensors
+Serial Monitor (115200) prints `PMS rx s1:… s2:…` every 2 s, which counts the raw bytes received on each port:
+- **Stays at 0**: nothing reaches the pin. Check that the TX wire is plugged in, in the right header hole, and that the sensor GND is tied to the ESP32 GND.
+- **Climbs ~1000/s with `ok:0`**: the line is carrying noise, not sensor data. GPIO 3 sits right next to the fan PWM on GPIO 2, and 25 kHz crosstalk or a wire in the wrong hole floods the UART. Separate the wires.
+- **Climbs ~32/s with `ok:1`**: working.
 
 ## File Structure
 ```
