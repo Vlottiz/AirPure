@@ -4,8 +4,8 @@
 #   1. bump FW_VERSION in airfilter.ino, e.g. "v7.2.0", and commit
 #   2. git tag v7.2.0 && git push origin v7.2.0
 #
-# The release gets airfilter.ino.bin, index.html and version.txt, which the
-# device's "Updates" card downloads.
+# The release gets airfilter.ino.bin, index.html.gz and version.txt, which the
+# device's "Updates" card downloads (index.html too, for reading).
 name: Build firmware
 
 on:
@@ -65,6 +65,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           echo "${GITHUB_REF_NAME}" > version.txt
+          gzip -9 -n -c data/index.html > index.html.gz
           gh release create "${GITHUB_REF_NAME}" \
-            out/airfilter.ino.bin data/index.html version.txt \
+            out/airfilter.ino.bin index.html.gz data/index.html version.txt \
             --title "AirPure ${GITHUB_REF_NAME}" --generate-notes

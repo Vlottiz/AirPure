@@ -10,7 +10,9 @@ Smart air filter monitor built on the **ESP32-C6** with a web dashboard served d
 
 ## Features
 - Real-time PM1.0 / PM2.5 / PM10 readings from both sensors
-- Filter efficiency calculation (pre vs post HEPA)
+- Filter efficiency calculation (pre vs post HEPA), 24 h graph of 5-minute averages + 7-day daily averages
+- Pre/post PM graphs each show the other sensor's PM2.5 as a dashed reference line
+- Weather outlook (Zambretti) from barometric pressure and its 3-hour trend
 - Temperature, humidity, pressure, and VOC/IAQ monitoring
 - Fan speed control (Auto / Manual modes)
 - 3-hour PM history + 48-hour BME680 history stored in ring buffers
@@ -82,8 +84,9 @@ data/
 > 137 KB dashboard.
 4. On first boot, join the hotspot **`Airpure-airfilter`** (password `12345678`); the captive
    portal opens the dashboard at `192.168.4.1`. Add your network on the Network tab.
-5. Upload the dashboard: open `http://<device>/upload` and upload `data/index.html`
-   (and `manifest.json` if you have one).
+5. Upload the dashboard: open `http://<device>/upload` and pick `data/index.html`
+   (and `manifest.json` if you have one). The page gzips the HTML in the browser and stores
+   `index.html.gz` (≈38 KB instead of ≈155 KB), which the device serves compressed.
 6. Open `http://airpure-airfilter.local`.
 
 ### Network name
@@ -100,7 +103,7 @@ Names are lowercase letters, digits and dashes, up to 31 characters. *Use defaul
 The device checks `github.com/Vlottiz/AirPure/releases/latest` two minutes after boot and then daily
 (set by `OTA_GITHUB_REPO` in `airfilter.ino`). The Device tab → **Updates** card shows the installed and
 latest versions, with *Check now*, *Install*, and an *Install automatically* switch (off by default).
-Installing downloads `airfilter.ino.bin` and the matching `index.html` over HTTPS (certificate checked),
+Installing downloads `airfilter.ino.bin` and the matching `index.html.gz` over HTTPS (certificate checked),
 writes the firmware to the spare OTA slot and restarts. If the download fails, nothing changes.
 
 **The repository must be public** for this to work: GitHub only serves a private repo's release files
@@ -114,9 +117,23 @@ To publish a release:
    git push origin v7.2.0
    ```
 3. The *Build firmware* GitHub Action compiles it and creates the release with
-   `airfilter.ino.bin`, `index.html` and `version.txt`. It fails if the tag and `FW_VERSION` differ.
+   `airfilter.ino.bin`, `index.html.gz`, `index.html` and `version.txt`. It fails if the tag and `FW_VERSION` differ.
 
 Every push and pull request is also compiled by the same workflow, as a build check.
+
+### Weather outlook
+The Dashboard tab shows a short-range forecast from the BME680's pressure using the Zambretti method:
+sea-level pressure plus its change over the last 3 hours picks one of 26 forecasts, and a fall of 6 hPa
+or more in 3 hours shows a storm warning. Enter your elevation on the card so the pressure is corrected
+to sea level. Indoor pressure tracks outdoor pressure, so the sensor can stay inside; indoor temperature
+and humidity aren't used. It needs 3 hours of history and is a rough guide (no wind direction is used).
+
+### Stored data and flash wear
+Graph history lives in fixed-size ring buffers (3 h of PM at 30 s, 48 h of BME680 at 5 min,
+24 h of efficiency at 5 min, 7 daily averages), so it never grows; the oldest points are overwritten.
+The history files (~27 KB) are written to flash every 5 minutes, and run hours / VOC state to NVS
+every minute. Both file systems spread writes across the flash, so this is far inside the flash's
+rated ~100,000 erase cycles for many years.
 
 ### Firmware updates (manual OTA)
 - Arduino IDE: pick the network port for the device.
@@ -151,6 +168,7 @@ Every push and pull request is also compiled by the same workflow, as a build ch
 | `/ota/github/check` | GET | Check GitHub for a newer release |
 | `/ota/github/install` | GET | Download and install the latest release |
 | `/ota/github/auto` | GET | Auto-install on/off (`v=0/1`) |
-| `/ota/github/dashboard` | GET | Re-download `index.html` for the installed version |
+| `/ota/github/dashboard` | GET | Re-download the dashboard for the installed version |
+| `/weather/alt` | GET | Elevation for the weather outlook (`m=` metres) |
 | `/factory/reset` | POST | Full factory reset |
 | `/history/reset` | POST | Clear stored history |

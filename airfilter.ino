@@ -41,6 +41,7 @@ const int   MAX_FAIL_COUNT  = 3;
 char deviceName[32] = "airfilter";
 char mdnsName[40]   = "airpure-airfilter";   // network name in use (mDNS, DHCP, NetBIOS)
 char customHost[32] = "";                    // user-chosen network name; empty = derive from deviceName
+int  altitudeM      = 0;                     // elevation for the sea-level pressure / weather outlook
 
 #define RESET_PIN 9
 //#define FAKE_DATA
@@ -76,6 +77,7 @@ char customHost[32] = "";                    // user-chosen network name; empty 
 #define BME_MS           5000UL
 #define FAN_AUTO_MS      2000UL
 #define RUNTIME_SAVE_MS  60000UL
+#define HIST_SAVE_MS     300000UL   // graph history files: 5 min (they only change every 30 s-5 min; saves flash wear)
 #define DEBUG_MS         2000UL
 #define WIFI_CHECK_MS    30000UL
 #define WDT_TIMEOUT_S    30
@@ -998,30 +1000,41 @@ static int      h_eff_today_idx=0, h_eff_today_count=0;
 static float    h_eff_week[EFF_WEEK_MAX];
 static uint32_t h_eff_week_ts[EFF_WEEK_MAX];
 static int      h_eff_week_count=0;
-static float    effDayBucket[EFF_TODAY_MAX];
-static int      effDayBucketCount=0, effDayOfYear=-1;
-uint32_t        lastEffHistory=0;
+// "Today" holds one point per 5 minutes: the mean of the 30 s readings in
+// that slot, so 288 points really cover 24 hours. (It used to store every
+// 30 s reading, which only reached back 2.4 hours.)
+#define EFF_SLOT_MS 300000UL
+static double   effDaySum=0;   // running total for the daily average
+static uint32_t effDayN=0;
+static int      effDayOfYear=-1;
+static double   effSlotSum=0;
+static uint16_t effSlotN=0;
+uint32_t        lastEffHistory=0, effSlotStartMs=0;
 
 void pushEffHistory(float eff) {
   uint32_t now=millis(); if(now-lastEffHistory<30000) return;
   uint32_t ts=nowEpoch(); if(!ts) return;      // no clock yet — don't log junk times
   lastEffHistory=now;
-  h_eff_today[h_eff_today_idx]=eff; h_eff_today_ts[h_eff_today_idx]=ts;
-  h_eff_today_idx=(h_eff_today_idx+1)%EFF_TODAY_MAX;
-  if(h_eff_today_count<EFF_TODAY_MAX) h_eff_today_count++;
+  if(effSlotN==0) effSlotStartMs=now;
+  effSlotSum+=eff; effSlotN++;
+  if(now-effSlotStartMs>=EFF_SLOT_MS-15000){
+    h_eff_today[h_eff_today_idx]=(float)(effSlotSum/effSlotN); h_eff_today_ts[h_eff_today_idx]=ts;
+    h_eff_today_idx=(h_eff_today_idx+1)%EFF_TODAY_MAX;
+    if(h_eff_today_count<EFF_TODAY_MAX) h_eff_today_count++;
+    effSlotSum=0; effSlotN=0;
+  }
   struct tm ti;
   if(getLocalTime(&ti,100)){
     int doy=ti.tm_yday; if(effDayOfYear==-1) effDayOfYear=doy;
-    if(doy!=effDayOfYear&&effDayBucketCount>0){
-      float avg=0; for(int i=0;i<effDayBucketCount;i++) avg+=effDayBucket[i]; avg/=effDayBucketCount;
+    if(doy!=effDayOfYear&&effDayN>0){
+      float avg=(float)(effDaySum/effDayN);
       if(h_eff_week_count>=EFF_WEEK_MAX){
         for(int i=0;i<EFF_WEEK_MAX-1;i++){h_eff_week[i]=h_eff_week[i+1];h_eff_week_ts[i]=h_eff_week_ts[i+1];}
         h_eff_week[EFF_WEEK_MAX-1]=avg; h_eff_week_ts[EFF_WEEK_MAX-1]=ts;
       } else { h_eff_week[h_eff_week_count]=avg; h_eff_week_ts[h_eff_week_count]=ts; h_eff_week_count++; }
-      effDayBucketCount=0; effDayOfYear=doy;
+      effDaySum=0; effDayN=0; effDayOfYear=doy;
     }
-    effDayBucket[effDayBucketCount%EFF_TODAY_MAX]=eff;
-    if(effDayBucketCount<EFF_TODAY_MAX) effDayBucketCount++;
+    effDaySum+=eff; effDayN++;
   }
 }
 
@@ -1097,7 +1110,7 @@ void handleHostname() {
 // Release files (made by .github/workflows/build.yml on a v* tag):
 //   version.txt       the tag, e.g. v7.1.0
 //   airfilter.ino.bin firmware
-//   index.html        matching dashboard
+//   index.html.gz     matching dashboard, gzipped
 // ============================================================
 // Root CAs for github.com and its download host. ESP32 checks the server
 // certificate chain against these, so a spoofed server can't push firmware.
@@ -1301,10 +1314,14 @@ void ghCheck() {
 
 // Downloads index.html for a tag and swaps it in. Used on its own to restore a
 // missing dashboard, and as part of a firmware install.
+void ghSwapDashboard() {
+  LittleFS.remove("/index.html"); LittleFS.remove("/index.html.gz");
+  LittleFS.rename("/index.new","/index.html.gz");
+}
 bool ghFetchDashboard(const String& tag, bool swapNow) {
-  int code = ghFetch(ghUrl(tag, "index.html"), nullptr, "/index.html.new");
+  int code = ghFetch(ghUrl(tag, "index.html.gz"), nullptr, "/index.new");
   if (code != 200) { ghStatus = "Dashboard download failed: " + ghErr(code); return false; }
-  if (swapNow) { LittleFS.remove("/index.html"); LittleFS.rename("/index.html.new","/index.html"); }
+  if (swapNow) ghSwapDashboard();
   return true;
 }
 
@@ -1330,12 +1347,12 @@ void ghInstall() {
   });
   t_httpUpdate_return r = httpUpdate.update(client, ghUrl(tag, "airfilter.ino.bin"), FW_VERSION);
   if (r != HTTP_UPDATE_OK) {
-    LittleFS.remove("/index.html.new");
+    LittleFS.remove("/index.new");
     ghStatus = "Install failed: " + httpUpdate.getLastErrorString();
     Serial.println(ghStatus);
     return;
   }
-  if (haveDash) { LittleFS.remove("/index.html"); LittleFS.rename("/index.html.new","/index.html"); }
+  if (haveDash) ghSwapDashboard();
   Serial.println("GitHub OTA done - restarting");
   delay(500);
   ESP.restart();
@@ -1378,8 +1395,11 @@ void handleGhAuto() {
 }
 
 
+// Prefers the gzipped dashboard (about a quarter of the size, so it loads
+// faster); streamFile() adds "Content-Encoding: gzip" for a .gz file.
 void handleRoot() {
-  File f = LittleFS.open("/index.html","r");
+  File f = LittleFS.open("/index.html.gz","r");
+  if (!f) f = LittleFS.open("/index.html","r");
   if (!f) {
     // No dashboard on the filesystem (first flash, or a partition change wiped it).
     String pg = "<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width'>"
@@ -1406,6 +1426,10 @@ void handleFsUpload() {
   } else if (u.status == UPLOAD_FILE_END) {
     if (fsUploadFile) fsUploadFile.close();
     Serial.printf("Upload done: %u bytes\n", u.totalSize);
+    // Keep only one copy of the dashboard so an old one can't shadow the new.
+    String fn = u.filename; if (!fn.startsWith("/")) fn = "/" + fn;
+    if (fn == "/index.html.gz") LittleFS.remove("/index.html");
+    if (fn == "/index.html")    LittleFS.remove("/index.html.gz");
   }
 }
 
@@ -1498,6 +1522,7 @@ void handleData() {
   json += "\"ghStatus\":\"";    json += jsonEsc(ghStatus);                      json += "\",";
   json += "\"ghUpdate\":";      json += ghUpdateAvailable()?"true":"false"; json += ",";
   json += "\"ghAuto\":";        json += ghAuto?"true":"false";         json += ",";
+  json += "\"alt\":";           json += String(altitudeM);             json += ",";
   json += "\"apSsid\":\"";      json += jsonEsc(apSSID());              json += "\",";
   json += "\"apMode\":";        json += apMode     ? "true" : "false"; json += ",";
   json += "\"travelMode\":";    json += travelMode ? "true" : "false"; json += ",";
@@ -2030,6 +2055,7 @@ void setup() {
     n.toCharArray(deviceName,sizeof(deviceName));
     p.getString("host","").toCharArray(customHost,sizeof(customHost));
     ghAuto=p.getBool("ghAuto",false);
+    altitudeM=p.getInt("alt",0);
     applyHostName();
     p.end(); }
   Serial.printf("Firmware %s\n", FW_VERSION);
@@ -2176,6 +2202,13 @@ void setup() {
   server.on("/ota/filesystem", HTTP_POST, handleOtaFilesystemDone,handleOtaFilesystem);
 
   server.on("/hostname",            handleHostname);
+  server.on("/weather/alt", [](){   // elevation in metres, -500..9000
+    int m = server.hasArg("m") ? server.arg("m").toInt() : 0;
+    if (m < -500 || m > 9000) { server.send(400,"application/json","{\"error\":\"-500 to 9000 m\"}"); return; }
+    altitudeM = m;
+    Preferences p; p.begin("airfilter",false); p.putInt("alt",m); p.end();
+    server.send(200,"application/json", "{\"ok\":true,\"alt\":" + String(m) + "}");
+  });
   server.on("/ota/github/check",    handleGhCheck);
   server.on("/ota/github/install",  handleGhInstall);
   server.on("/ota/github/auto",     handleGhAuto);
@@ -2187,9 +2220,20 @@ void setup() {
   });
 
   server.on("/upload", HTTP_GET, [](){
+    // .html files are gzipped in the browser before upload (CompressionStream),
+    // so no tools are needed on the computer.
     server.send(200, "text/html",
-      "<form method='POST' action='/upload' enctype='multipart/form-data'>"
-      "<input type='file' name='f'><button>Upload</button></form>");
+      "<!DOCTYPE html><meta name='viewport' content='width=device-width'>"
+      "<body style='font-family:sans-serif;max-width:480px;margin:2em auto;padding:0 1em'>"
+      "<h3>Upload to device</h3><input type='file' id='f'> <button onclick='up()'>Upload</button>"
+      "<p id='s'></p><p><a href='/'>Dashboard</a></p><script>"
+      "async function up(){const s=document.getElementById('s');let f=document.getElementById('f').files[0];if(!f)return;"
+      "let b=f,n=f.name;if(/\\.html?$/i.test(n)&&window.CompressionStream){"
+      "b=await new Response(f.stream().pipeThrough(new CompressionStream('gzip'))).blob();n+='.gz';}"
+      "s.textContent='Uploading '+n+' ('+Math.round(b.size/1024)+' KB)...';"
+      "const fd=new FormData();fd.append('f',b,n);"
+      "try{const r=await fetch('/upload',{method:'POST',body:fd});s.innerHTML=r.ok?'Uploaded '+n+'. <a href=/>Open dashboard</a>':'Failed: HTTP '+r.status;}"
+      "catch(e){s.textContent='Failed: '+e;}}</script>");
   });
   server.on("/upload", HTTP_POST, [](){
     server.send(200, "text/html", "Uploaded. <a href='/'>Open dashboard</a>");
@@ -2312,7 +2356,12 @@ void loop() {
 
   if(now-lastRuntimeSave>=RUNTIME_SAVE_MS){
     lastRuntimeSave=now;
-    saveRuntime(); saveVocState(); saveHistory(); saveEffHistory(); 
+    saveRuntime(); saveVocState();
+  }
+  static uint32_t lastHistSave=0;
+  if(now-lastHistSave>=HIST_SAVE_MS){
+    lastHistSave=now;
+    saveHistory(); saveEffHistory();
   }
 
   debugDump();

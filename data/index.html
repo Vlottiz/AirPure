@@ -706,6 +706,19 @@ input:checked+.switch-slider::before{transform:translateX(18px);}
       </div>
       <input type="range" min="0" max="3000" step="50" value="1200" id="fanSlider" disabled oninput="onFanSlide(this.value)">
     </div>
+    <div class="card" id="weatherCard" style="margin-top:1rem;">
+      <div class="section-header"><span class="section-title">Weather Outlook</span><span style="font-size:9px;font-family:'DM Mono',monospace;color:var(--hint);text-transform:uppercase;letter-spacing:0.06em;">experimental · next ~12 h</span></div>
+      <div id="wxForecast" style="font-size:16px;color:var(--text);margin:0.25rem 0 0.35rem;">--</div>
+      <div id="wxDetail" style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;line-height:1.6;">--</div>
+      <div id="wxWarn" style="display:none;margin-top:8px;font-size:11px;font-family:'DM Mono',monospace;color:#b5452b;line-height:1.6;">⚠ Pressure is dropping fast. Strong wind or a storm is likely within hours.</div>
+      <div class="rename-row" style="margin-top:0.75rem;">
+        <span style="font-size:10px;font-family:'DM Mono',monospace;color:var(--hint);text-transform:uppercase;letter-spacing:0.05em;">Elevation</span>
+        <input class="rename-input" type="number" id="wxAlt" style="max-width:90px" placeholder="0">
+        <select class="rename-input" id="wxAltUnit" style="flex:0 0 auto;max-width:60px" onchange="onAltUnit()"><option value="m">m</option><option value="ft">ft</option></select>
+        <button class="action-btn" onclick="saveAlt()">Save</button>
+      </div>
+      <p style="font-size:10px;color:var(--hint);font-family:'DM Mono',monospace;line-height:1.6;margin-top:6px;">From air pressure and how fast it's changing over 3 hours (the Zambretti method). Set your elevation so the pressure is corrected to sea level. Good at spotting rain and storms coming; not a replacement for a real forecast.</p>
+    </div>
   </div>
 
   <!-- ═══ GRAPHS ═══════════════════════════════════════════════ -->
@@ -719,7 +732,7 @@ input:checked+.switch-slider::before{transform:translateX(18px);}
       <div class="cal-graph-chip" id="calGrPre"></div>
       <div class="graph-label">
         <span>Pre-filter PM</span>
-        <div class="graph-legend"><div class="legend-item"><div class="legend-dot" style="background:#3d6b2e"></div>PM1</div><div class="legend-item"><div class="legend-dot" style="background:#7a4a1e"></div>PM2.5</div><div class="legend-item"><div class="legend-dot" style="background:#a89080"></div>PM10</div></div>
+        <div class="graph-legend"><div class="legend-item"><div class="legend-dot" style="background:#3d6b2e"></div>PM1</div><div class="legend-item"><div class="legend-dot" style="background:#7a4a1e"></div>PM2.5</div><div class="legend-item"><div class="legend-dot" style="background:#a89080"></div>PM10</div><div class="legend-item"><div style="width:12px;border-top:1.5px dashed #4f86b0;margin-right:4px"></div>Post PM2.5</div></div>
       </div>
       <div class="graph-meta">
         <div class="graph-meta-item"><div class="graph-meta-dot"></div><span id="pmPreMeta">Every 30s · last 3 hrs</span></div>
@@ -733,7 +746,7 @@ input:checked+.switch-slider::before{transform:translateX(18px);}
     </div>
     <div class="graph-section">
       <div class="cal-graph-chip" id="calGrPost"></div>
-      <div class="graph-label"><span>Post-filter PM</span><div class="graph-legend"><div class="legend-item"><div class="legend-dot" style="background:#3d6b2e"></div>PM1</div><div class="legend-item"><div class="legend-dot" style="background:#7a4a1e"></div>PM2.5</div><div class="legend-item"><div class="legend-dot" style="background:#a89080"></div>PM10</div></div></div>
+      <div class="graph-label"><span>Post-filter PM</span><div class="graph-legend"><div class="legend-item"><div class="legend-dot" style="background:#3d6b2e"></div>PM1</div><div class="legend-item"><div class="legend-dot" style="background:#7a4a1e"></div>PM2.5</div><div class="legend-item"><div class="legend-dot" style="background:#a89080"></div>PM10</div><div class="legend-item"><div style="width:12px;border-top:1.5px dashed #4f86b0;margin-right:4px"></div>Pre PM2.5</div></div></div>
       <div class="graph-meta"><div class="graph-meta-item"><div class="graph-meta-dot"></div><span id="pmPostMeta">Every 30s · last 3 hrs</span></div></div>
       <div class="graph-wrap" id="gwPost"><canvas id="chartPost"></canvas></div>
     </div>
@@ -745,9 +758,9 @@ input:checked+.switch-slider::before{transform:translateX(18px);}
     </div>
     <div class="graph-section">
       <div class="cal-graph-chip" id="calGrEffT"></div>
-      <div class="graph-label"><span>Filter Efficiency — Today</span></div>
+      <div class="graph-label"><span>Filter Efficiency</span><div class="graph-legend"><div class="legend-item"><div class="legend-dot" style="background:#3d6b2e"></div>Efficiency</div><div class="legend-item"><div style="width:12px;border-top:1.5px dotted #a89080;margin-right:4px"></div>Average</div></div></div>
       <div class="graph-meta">
-        <div class="graph-meta-item"><div class="graph-meta-dot"></div><span id="effMeta">Every 30s · last 24 hrs</span></div>
+        <div class="graph-meta-item"><div class="graph-meta-dot"></div><span id="effMeta">15-min avg · last 24 hrs</span></div>
         <div style="display:flex;align-items:center;gap:4px;margin-left:auto;">
           <span style="font-size:9px;font-family:'DM Mono',monospace;color:var(--hint);text-transform:uppercase;letter-spacing:0.06em;">Range</span>
           <button class="range-btn" id="rngE6h" onclick="setEffRange(6)">6hr</button>
@@ -1097,6 +1110,8 @@ if(typeof Chart==='undefined'){
   // Colour map for datasets
   const COLOURS=['#7a4a1e','#3d6b2e','#a89080','#c4825a','#6aaa4e'];
 
+  // datasets: [{data:[{x,y}], color, dash, width}]; opts: xMin, xMax, yMin,
+  // yMax, freeze:[{x0,x1}]. y:null breaks the line (a gap in the data).
   function _svgChart(wrap, datasets, labels, opts={}){
     if(!wrap) return;
     wrap.innerHTML='';
@@ -1105,54 +1120,40 @@ if(typeof Chart==='undefined'){
     const cW=W-PAD.l-PAD.r, cH=H-PAD.t-PAD.b;
     if(cW<10||cH<10) return;
 
-    // flatten all values to get y range
-    const allVals=datasets.flatMap(ds=>ds.data.filter(v=>v!=null&&!isNaN(v)));
-    if(!allVals.length){ wrap.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:10px;font-family:DM Mono,monospace;color:var(--hint)">No data yet</div>'; return; }
-    const yMin=opts.yMin!==undefined?opts.yMin:Math.min(0,...allVals);
-    const yMax=opts.yMax!==undefined?opts.yMax:(Math.max(...allVals)*1.1||1);
-    const xLen=labels.length;
-
-    const xP=i=>PAD.l + (xLen>1 ? (i/(xLen-1))*cW : cW/2);
-    const yP=v=>PAD.t + cH - ((v-yMin)/(yMax-yMin))*cH;
+    const pts=datasets.flatMap(ds=>ds.data.filter(p=>p&&p.y!=null&&!isNaN(p.y)));
+    if(!pts.length){ wrap.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:10px;font-family:DM Mono,monospace;color:var(--hint)">No data yet</div>'; return; }
+    const ys=pts.map(p=>p.y);
+    let yMin=opts.yMin!==undefined?opts.yMin:Math.min(...ys);
+    let yMax=opts.yMax!==undefined?opts.yMax:Math.max(...ys);
+    if(opts.yMin===undefined||opts.yMax===undefined){const pad=(yMax-yMin)*0.08||1; if(opts.yMin===undefined) yMin-=pad; if(opts.yMax===undefined) yMax+=pad;}
+    const xMin=opts.xMin!==undefined?opts.xMin:Math.min(...pts.map(p=>p.x));
+    const xMax=opts.xMax!==undefined?opts.xMax:Math.max(...pts.map(p=>p.x));
+    const xP=x=>PAD.l+(xMax>xMin?(x-xMin)/(xMax-xMin):0.5)*cW;
+    const yP=v=>PAD.t+cH-((v-yMin)/((yMax-yMin)||1))*cH;
 
     let svg=`<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" style="display:block">`;
-
-    // Freeze shading — amber zones where vocFrozen=1
-    if(opts.frozen&&opts.frozen.length===xLen){
-      const fr=opts.frozen;
-      let i=0;
-      while(i<fr.length){
-        if(fr[i]){
-          let j=i;
-          while(j<fr.length&&fr[j]) j++;
-          const x0=xP(i)-1, x1=xP(j-1)+1;
-          svg+=`<rect x="${x0.toFixed(1)}" y="${PAD.t}" width="${Math.max(2,x1-x0).toFixed(1)}" height="${cH}" fill="rgba(212,150,58,0.18)" stroke="rgba(212,150,58,0.3)" stroke-width="0.5"/>`;
-          i=j;
-        } else { i++; }
-      }
-    }
-
-    // Grid lines (4 horizontal)
+    (opts.freeze||[]).forEach(r=>{
+      const x0=Math.max(PAD.l,xP(r.x0)), x1=Math.min(W-PAD.r,xP(r.x1));
+      if(x1>x0) svg+=`<rect x="${x0.toFixed(1)}" y="${PAD.t}" width="${Math.max(2,x1-x0).toFixed(1)}" height="${cH}" fill="rgba(212,150,58,0.18)"/>`;
+    });
     for(let i=0;i<=3;i++){
-      const y=PAD.t+(cH/3)*i;
-      const val=(yMax-(yMax-yMin)*(i/3)).toFixed(0);
+      const y=PAD.t+(cH/3)*i, v=yMax-(yMax-yMin)*(i/3);
       svg+=`<line x1="${PAD.l}" y1="${y}" x2="${W-PAD.r}" y2="${y}" stroke="rgba(168,144,128,0.25)" stroke-width="0.5"/>`;
-      svg+=`<text x="${PAD.l-3}" y="${y+3}" text-anchor="end" font-size="8" font-family="DM Mono,monospace" fill="#a89080">${val}</text>`;
+      svg+=`<text x="${PAD.l-3}" y="${y+3}" text-anchor="end" font-size="8" font-family="DM Mono,monospace" fill="#a89080">${Math.abs(yMax-yMin)<10?v.toFixed(1):v.toFixed(0)}</text>`;
     }
-
-    // X axis labels — show up to 5 evenly spaced
-    const step=Math.max(1,Math.floor(xLen/5));
-    for(let i=0;i<xLen;i+=step){
-      svg+=`<text x="${xP(i)}" y="${H-4}" text-anchor="middle" font-size="8" font-family="DM Mono,monospace" fill="#a89080">${labels[i]||''}</text>`;
-    }
-
-    // Dataset lines
+    const ticks=(typeof timeTicks==='function')?timeTicks(xMin,xMax):[];
+    let lastX=-1e9;
+    ticks.forEach(t=>{const x=xP(t); if(x-lastX<44) return; lastX=x;
+      svg+=`<line x1="${x.toFixed(1)}" y1="${PAD.t}" x2="${x.toFixed(1)}" y2="${PAD.t+cH}" stroke="rgba(168,144,128,0.18)" stroke-width="0.5"/>`;
+      svg+=`<text x="${x.toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="8" font-family="DM Mono,monospace" fill="#a89080">${fmtTick(t,xMax-xMin)}</text>`;});
     datasets.forEach((ds,di)=>{
       const col=ds.color||COLOURS[di%COLOURS.length];
-      const pts=ds.data.map((v,i)=>`${xP(i).toFixed(1)},${yP(v??yMin).toFixed(1)}`).join(' ');
-      if(pts) svg+=`<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      const segs=[[]];
+      ds.data.forEach(p=>{ if(!p||p.y==null){ if(segs[segs.length-1].length) segs.push([]); return; }
+        if(p.x<xMin||p.x>xMax) return;
+        segs[segs.length-1].push(`${xP(p.x).toFixed(1)},${yP(Math.min(yMax,Math.max(yMin,p.y))).toFixed(1)}`); });
+      segs.forEach(sg=>{ if(sg.length) svg+=`<polyline points="${sg.join(' ')}" fill="none" stroke="${col}" stroke-width="${ds.width||1.5}"${ds.dash?` stroke-dasharray="${ds.dash}"`:''} stroke-linejoin="round" stroke-linecap="round"/>`; });
     });
-
     svg+='</svg>';
     wrap.innerHTML=svg;
   }
@@ -1181,10 +1182,12 @@ const POLL_MS=1000,ARC_LEN=173,PM_MAX=150,PM_HIST=360,BME_HIST=576,EFF_TODAY_MAX
 let mode='auto',perfMode='normal',pmSrc='pm25',isDark=false,isVert=false,isCelsius=false,isInHg=false;
 let timeFormat=parseInt(localStorage.getItem('afTimeFormat')||'12');
 let activeTab='dash';
-let pre_pm1=[],pre_pm25=[],pre_pm10=[],post_pm1=[],post_pm25=[],post_pm10=[],pmLabels=[];
-let bme_temp=[],bme_hum=[],bme_press=[],bme_gasFast=[],bme_gasSlow=[],bme_frozen=[],bmeLabels=[];
-let eff_today=[],eff_today_labels=[],eff_week=[],eff_week_labels=[];
-let lastPmSampleTs=0,lastBmeSampleTs=0;
+// Every series keeps its own timestamps (ms). Charts plot against real time,
+// so uneven gaps show as gaps and the time labels follow the 12/24h setting.
+let pre_pm1=[],pre_pm25=[],pre_pm10=[],post_pm1=[],post_pm25=[],post_pm10=[],pmTs=[];
+let bme_temp=[],bme_hum=[],bme_press=[],bme_gasFast=[],bme_gasSlow=[],bme_frozen=[],bmeTs=[];
+let eff_today=[],effTs=[],eff_week=[],eff_week_ts=[];
+let lastPmSampleTs=0,lastBmeSampleTs=0,lastEffFetchTs=0;
 let alerts=[],unreadAlerts=0;
 let lastPm25=null,lastPostPm25=null,lastTemp=null,lastEff=null,lastS1ok=null,lastS2ok=null,lastFrozen=false,lastBmeOk=null;
 let isTouch=false,currentApMode=undefined,lastTravelMode=undefined;
@@ -1214,7 +1217,7 @@ document.addEventListener('click',function(e){
 
 function fmtLocalTime(d){return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:timeFormat===12});}
 function fmtUnixTime(ts){return new Date(ts*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:timeFormat===12});}
-function setTimeFormat(fmt){timeFormat=fmt;localStorage.setItem('afTimeFormat',String(fmt));document.getElementById('btn12h').classList.toggle('active-btn',fmt===12);document.getElementById('btn24h').classList.toggle('active-btn',fmt===24);showToast(fmt===12?'12-hour time':'24-hour time');}
+function setTimeFormat(fmt){timeFormat=fmt;localStorage.setItem('afTimeFormat',String(fmt));document.getElementById('btn12h').classList.toggle('active-btn',fmt===12);document.getElementById('btn24h').classList.toggle('active-btn',fmt===24);showToast(fmt===12?'12-hour time':'24-hour time');refreshCharts();}
 function initTimeFormatBtns(){document.getElementById('btn12h').classList.toggle('active-btn',timeFormat===12);document.getElementById('btn24h').classList.toggle('active-btn',timeFormat===24);}
 
 function initTheme(){const s=localStorage.getItem('afDark');if(s==='1'){isDark=true;document.body.classList.add('dark');document.documentElement.classList.add('dark');document.getElementById('app').classList.add('dark');}}
@@ -1272,28 +1275,7 @@ function setEffRange(hrs){
   applyGraphRanges();
 }
 
-function applyGraphRanges(){
-  const offline = window._chartsMissing;
-
-  const pmPts = Math.min(pmRange * 120, pmLabels.length);
-  const pmSlice = (arr)=>arr.slice(-pmPts);
-  const effPts = Math.min(effRange * 120, eff_today.length);
-
-  if(offline){
-    const slPm = pmSlice(pmLabels);
-    if(chartPre){ chartPre._labels=slPm; chartPre._datasets[0].data=pmSlice(pre_pm1); chartPre._datasets[1].data=pmSlice(pre_pm25); chartPre._datasets[2].data=pmSlice(pre_pm10); chartPre.update(); }
-    if(chartPost){ chartPost._labels=slPm; chartPost._datasets[0].data=pmSlice(post_pm1); chartPost._datasets[1].data=pmSlice(post_pm25); chartPost._datasets[2].data=pmSlice(post_pm10); chartPost.update(); }
-    if(chartEffToday){ chartEffToday._labels=eff_today_labels.slice(-effPts); chartEffToday._datasets[0].data=eff_today.slice(-effPts); chartEffToday.update(); }
-  } else {
-    if(chartPre){ chartPre.data.labels=pmSlice(pmLabels); chartPre.data.datasets[0].data=pmSlice(pre_pm1); chartPre.data.datasets[1].data=pmSlice(pre_pm25); chartPre.data.datasets[2].data=pmSlice(pre_pm10); chartPre.update('none'); }
-    if(chartPost){ chartPost.data.labels=pmSlice(pmLabels); chartPost.data.datasets[0].data=pmSlice(post_pm1); chartPost.data.datasets[1].data=pmSlice(post_pm25); chartPost.data.datasets[2].data=pmSlice(post_pm10); chartPost.update('none'); }
-    if(chartEffToday){ chartEffToday.data.labels=eff_today_labels.slice(-effPts); chartEffToday.data.datasets[0].data=eff_today.slice(-effPts); chartEffToday.update('none'); }
-  }
-
-  document.getElementById('pmPreMeta').textContent=`Every 30s · last ${pmRange} hr${pmRange>1?'s':''}`;
-  document.getElementById('pmPostMeta').textContent=`Every 30s · last ${pmRange} hr${pmRange>1?'s':''}`;
-  document.getElementById('effMeta').textContent=`Every 30s · last ${effRange} hrs`;
-}
+function applyGraphRanges(){ refreshCharts(); }
 
 function initPersistedState(){
   // Restore dash layout
@@ -1697,8 +1679,8 @@ function displayTemp(f){return isCelsius?((f-32)*5/9).toFixed(1):f.toFixed(1);}
 function tempUnit(){return isCelsius?'°C':'°F';}
 function displayPress(h){return isInHg?(h*0.02953).toFixed(2):h.toFixed(1);}
 function pressUnit(){return isInHg?'inHg':'hPa';}
-function toggleUnit(){isCelsius=!isCelsius;document.getElementById('unitToggleBtn').textContent=isCelsius?'°C':'°F';document.getElementById('graphTempBtn').textContent='Temp: '+(isCelsius?'°C':'°F');if(chartTempHum){chartTempHum.data.datasets[0].data=bme_temp.map(f=>isCelsius?parseFloat(((f-32)*5/9).toFixed(1)):f);chartTempHum.update('none');}}
-function togglePressUnit(){isInHg=!isInHg;document.getElementById('pressUnitToggle').textContent=isInHg?'hPa':'inHg';document.getElementById('graphPressBtn').textContent='Pressure: '+(isInHg?'inHg':'hPa');if(chartPress){chartPress.data.datasets[0].data=bme_press.map(h=>isInHg?parseFloat((h*0.02953).toFixed(2)):h);chartPress.update('none');}}
+function toggleUnit(){isCelsius=!isCelsius;document.getElementById('unitToggleBtn').textContent=isCelsius?'°C':'°F';document.getElementById('graphTempBtn').textContent='Temp: '+(isCelsius?'°C':'°F');refreshCharts();}
+function togglePressUnit(){isInHg=!isInHg;document.getElementById('pressUnitToggle').textContent=isInHg?'hPa':'inHg';document.getElementById('graphPressBtn').textContent='Pressure: '+(isInHg?'inHg':'hPa');refreshCharts();_wxLast=0;updateWeather();}
 function toggleGraphTemp(){toggleUnit();}
 function toggleGraphPress(){togglePressUnit();}
 
@@ -1733,7 +1715,7 @@ function setPmSrc(src){
 
 function onFanSlide(v){document.getElementById('fanRpm').textContent=v;document.getElementById('fanUnit').textContent='rpm';fetch('/fan/speed?v='+v).catch(()=>{});}
 function confirmFilterReset(){if(!confirm('Reset filter timer?'))return;fetch('/filter/reset?confirm=yes').then(r=>r.json()).then(()=>{showToast('Filter timer reset!');addAlert('Filter timer reset','info');}).catch(()=>showToast('Error'));}
-function confirmHistoryReset(){if(!confirm('Clear all graph history?'))return;fetch('/history/reset').then(r=>r.json()).then(()=>{pre_pm1=[];pre_pm25=[];pre_pm10=[];post_pm1=[];post_pm25=[];post_pm10=[];pmLabels=[];bme_temp=[];bme_hum=[];bme_press=[];bme_gasFast=[];bme_gasSlow=[];bme_frozen=[];bmeLabels=[];eff_today=[];eff_today_labels=[];eff_week=[];eff_week_labels=[];lastPmSampleTs=0;lastBmeSampleTs=0;[chartPre,chartPost,chartTempHum,chartGas,chartPress,chartEffToday,chartEffWeek].forEach(c=>{if(!c)return;c.data.labels=[];c.data.datasets.forEach(d=>d.data=[]);c.update('none');});showToast('History cleared!');}).catch(()=>showToast('Error'));}
+function confirmHistoryReset(){if(!confirm('Clear all graph history?'))return;fetch('/history/reset').then(r=>r.json()).then(()=>{pre_pm1=[];pre_pm25=[];pre_pm10=[];post_pm1=[];post_pm25=[];post_pm10=[];pmTs=[];bme_temp=[];bme_hum=[];bme_press=[];bme_gasFast=[];bme_gasSlow=[];bme_frozen=[];bmeTs=[];eff_today=[];effTs=[];eff_week=[];eff_week_ts=[];lastPmSampleTs=0;lastBmeSampleTs=0;refreshCharts();_wxLast=0;updateWeather();showToast('History cleared!');}).catch(()=>showToast('Error'));}
 
 // Mirrors firmware sanitizeMdns() so the preview matches what the device will actually use
 function previewRename(){
@@ -1928,43 +1910,27 @@ function submitBug(){
 function startWarmupUI(){if(!confirm('Start sensor warmup?\n\nData logging pauses for 30 seconds.'))return;fetch('/warmup/start').then(r=>r.json()).then(()=>{addAlert('Sensor warmup started — 30s pause','warn');}).catch(()=>showToast('Error'));}
 
 // ── Freeze shading plugin ────────────────────────────────────
-function buildFreezeRegions(arr){
-  const r=[];let in_=false,s=0;
-  for(let i=0;i<arr.length;i++){
-    if(arr[i]&&!in_){in_=true;s=i;}
-    if(!arr[i]&&in_){in_=false;r.push({start:s,end:i-1});}
+// Frozen-baseline spans as {x0,x1} times (each sample covers 5 min).
+function buildFreezeRanges(){
+  const r=[];let start=null,last=null;
+  for(let i=0;i<bmeTs.length;i++){
+    if(bme_frozen[i]){ if(start===null) start=bmeTs[i]; last=bmeTs[i]; }
+    else if(start!==null){ r.push({x0:start,x1:last+300000}); start=null; }
   }
-  if(in_)r.push({start:s,end:arr.length-1});
+  if(start!==null) r.push({x0:start,x1:last+300000});
   return r;
 }
-function updateGasFreezeShading(){
-  if(!chartGas) return;
-  chartGas._freezeRegions=buildFreezeRegions(bme_frozen);
-  chartGas._freezeTotal=bme_frozen.length;
-  chartGas.update('none');
-}
+function updateGasFreezeShading(){ refreshCharts(); }
 const freezeShadingPlugin={
   id:'freezeShading',
-  afterDraw(chart){
-    if(!chart._freezeRegions?.length) return;
-    const {ctx,chartArea:{left,right,top,bottom}}=chart;
-    const total=chart._freezeTotal||chart.data.labels.length;
-    if(!total) return;
-    const w=right-left;
+  beforeDatasetsDraw(chart){
+    const rs=chart._freezeRanges; if(!rs?.length) return;
+    const {ctx,chartArea:{left,right,top,bottom}}=chart, x=chart.scales.x;
     ctx.save();
-    ctx.fillStyle='rgba(212,150,58,0.2)';
-    for(const r of chart._freezeRegions){
-      const x0=left+(r.start/total)*w;
-      const x1=left+((r.end+1)/total)*w;
-      ctx.fillRect(x0,top,Math.max(x1-x0,2),bottom-top);
-    }
-    // Subtle amber border on frozen zones
-    ctx.strokeStyle='rgba(212,150,58,0.35)';
-    ctx.lineWidth=1;
-    for(const r of chart._freezeRegions){
-      const x0=left+(r.start/total)*w;
-      const x1=left+((r.end+1)/total)*w;
-      ctx.strokeRect(x0,top,Math.max(x1-x0,2),bottom-top);
+    ctx.fillStyle='rgba(212,150,58,0.18)';
+    for(const r of rs){
+      const x0=Math.max(left,x.getPixelForValue(r.x0)), x1=Math.min(right,x.getPixelForValue(r.x1));
+      if(x1>x0) ctx.fillRect(x0,top,Math.max(x1-x0,2),bottom-top);
     }
     ctx.restore();
   }
@@ -2090,28 +2056,23 @@ function render(d){
   // Chart data accumulation
   const now=Date.now();
   if(now-lastPmSampleTs>=30000){
-    lastPmSampleTs=now;const lbl=fmtLocalTime(new Date());
+    lastPmSampleTs=now;
     pre_pm1.push(d.pm1_1);pre_pm25.push(d.pm1_25);pre_pm10.push(d.pm1_10);
-    post_pm1.push(d.pm2_1);post_pm25.push(d.pm2_25);post_pm10.push(d.pm2_10);pmLabels.push(lbl);
-    if(pre_pm1.length>PM_HIST){pre_pm1.shift();pre_pm25.shift();pre_pm10.shift();post_pm1.shift();post_pm25.shift();post_pm10.shift();pmLabels.shift();}
-    if(eff!==null){eff_today.push(parseFloat(eff.toFixed(1)));eff_today_labels.push(lbl);if(eff_today.length>EFF_TODAY_MAX){eff_today.shift();eff_today_labels.shift();}}
-    applyGraphRanges();
+    post_pm1.push(d.pm2_1);post_pm25.push(d.pm2_25);post_pm10.push(d.pm2_10);pmTs.push(now);
+    if(pre_pm1.length>PM_HIST){pre_pm1.shift();pre_pm25.shift();pre_pm10.shift();post_pm1.shift();post_pm25.shift();post_pm10.shift();pmTs.shift();}
+    refreshCharts();
   }
+  // Efficiency history is kept as 5-minute averages on the device; refetch it.
+  if(now-lastEffFetchTs>=300000){ const first=!lastEffFetchTs; lastEffFetchTs=now; if(!first) loadEffHistory(); }
   if(now-lastBmeSampleTs>=300000 && d.bmeOk!==false){
-    lastBmeSampleTs=now;const lbl=fmtLocalTime(new Date());
+    lastBmeSampleTs=now;
     bme_temp.push(parseFloat(d.temp.toFixed(1)));bme_hum.push(parseFloat(d.hum.toFixed(1)));bme_press.push(parseFloat(d.pressure.toFixed(1)));
-    bme_gasFast.push(parseFloat((d.gasFast/1000).toFixed(1)));bme_gasSlow.push(parseFloat((d.gasSlow/1000).toFixed(1)));bme_frozen.push(d.vocFrozen?1:0);bmeLabels.push(lbl);
-    if(bme_temp.length>BME_HIST){bme_temp.shift();bme_hum.shift();bme_press.shift();bme_gasFast.shift();bme_gasSlow.shift();bme_frozen.shift();bmeLabels.shift();}
-    if(window._chartsMissing){
-      if(chartTempHum){ chartTempHum._labels=bmeLabels; chartTempHum._datasets[0].data=bme_temp.map(f=>isCelsius?parseFloat(((f-32)*5/9).toFixed(1)):f); chartTempHum._datasets[1].data=bme_hum; chartTempHum.update(); }
-      if(chartGas){ chartGas._labels=bmeLabels; chartGas._datasets[0].data=bme_gasFast; chartGas._datasets[1].data=bme_gasSlow; chartGas._opts.frozen=bme_frozen; chartGas.update(); }
-      if(chartPress){ chartPress._labels=bmeLabels; chartPress._datasets[0].data=bme_press; chartPress.update(); }
-    } else {
-      if(chartTempHum){chartTempHum.data.labels=bmeLabels;chartTempHum.data.datasets[0].data=bme_temp.map(f=>isCelsius?parseFloat(((f-32)*5/9).toFixed(1)):f);chartTempHum.data.datasets[1].data=bme_hum;chartTempHum.update('none');}
-      if(chartGas){chartGas.data.labels=bmeLabels;chartGas.data.datasets[0].data=bme_gasFast;chartGas.data.datasets[1].data=bme_gasSlow;updateGasFreezeShading();}
-      if(chartPress){chartPress.data.labels=bmeLabels;chartPress.data.datasets[0].data=bme_press.map(h=>isInHg?parseFloat((h*0.02953).toFixed(2)):h);chartPress.update('none');}
-    }
+    bme_gasFast.push(parseFloat((d.gasFast/1000).toFixed(1)));bme_gasSlow.push(parseFloat((d.gasSlow/1000).toFixed(1)));bme_frozen.push(d.vocFrozen?1:0);bmeTs.push(now);
+    if(bme_temp.length>BME_HIST){bme_temp.shift();bme_hum.shift();bme_press.shift();bme_gasFast.shift();bme_gasSlow.shift();bme_frozen.shift();bmeTs.shift();}
+    refreshCharts();
   }
+  if(d.alt!==undefined&&(!_altKnown||d.alt!==_altM)){_altM=d.alt;_altKnown=true;_wxLast=0;const ai=document.getElementById('wxAlt');if(ai&&document.activeElement!==ai)ai.value='';}
+  updateWeather(d.bmeOk===false?0:d.pressure);
 }
 
 // ── Poll loop — chained setTimeout so next tick only fires after previous completes.
@@ -2154,35 +2115,85 @@ async function liveTick(){
 
 async function loadEffHistory(){
   try{const h=await(await fetch('/eff/history')).json();
-    if(h.today?.length){eff_today_labels=h.today_ts.map(t=>fmtUnixTime(t));eff_today=h.today;}
-    if(h.week?.length&&chartEffWeek){eff_week_labels=h.week_ts.map(t=>new Date(t*1000).toLocaleDateString([],{month:'short',day:'numeric'}));eff_week=h.week;chartEffWeek.data.labels=eff_week_labels;chartEffWeek.data.datasets[0].data=eff_week;chartEffWeek.update('none');}
-    applyGraphRanges();
+    effTs=(h.today_ts||[]).map(t=>t*1000);eff_today=h.today||[];
+    eff_week_ts=(h.week_ts||[]).map(t=>t*1000);eff_week=h.week||[];
+    refreshCharts();
   }catch(e){}
 }
 
 async function loadHistory(){
   try{const h=await(await fetch('/history')).json();
-    if(!h.pm_ts?.length)return;
-    pre_pm1=h.pre1;pre_pm25=h.pre25;pre_pm10=h.pre10;post_pm1=h.post1;post_pm25=h.post25;post_pm10=h.post10;pmLabels=h.pm_ts.map(t=>fmtUnixTime(t));
-    bme_temp=h.temp;bme_hum=h.hum;bme_press=h.press;bme_gasFast=h.gasFast;bme_gasSlow=h.gasSlow;bme_frozen=h.frozen||[];bmeLabels=h.bme_ts.map(t=>fmtUnixTime(t));
-    applyGraphRanges();
-    if(window._chartsMissing){
-      if(chartTempHum){ chartTempHum._labels=bmeLabels; chartTempHum._datasets[0].data=bme_temp; chartTempHum._datasets[1].data=bme_hum; chartTempHum.update(); }
-      if(chartGas){ chartGas._labels=bmeLabels; chartGas._datasets[0].data=bme_gasFast; chartGas._datasets[1].data=bme_gasSlow; chartGas._opts.frozen=bme_frozen; chartGas.update(); }
-      if(chartPress){ chartPress._labels=bmeLabels; chartPress._datasets[0].data=bme_press; chartPress.update(); }
-    } else {
-      if(chartTempHum){chartTempHum.data.labels=bmeLabels;chartTempHum.data.datasets[0].data=bme_temp;chartTempHum.data.datasets[1].data=bme_hum;chartTempHum.update('none');}
-      if(chartGas){chartGas.data.labels=bmeLabels;chartGas.data.datasets[0].data=bme_gasFast;chartGas.data.datasets[1].data=bme_gasSlow;updateGasFreezeShading();}
-      if(chartPress){chartPress.data.labels=bmeLabels;chartPress.data.datasets[0].data=bme_press;chartPress.update('none');}
+    if(h.pm_ts?.length){
+      pre_pm1=h.pre1;pre_pm25=h.pre25;pre_pm10=h.pre10;post_pm1=h.post1;post_pm25=h.post25;post_pm10=h.post10;pmTs=h.pm_ts.map(t=>t*1000);
     }
+    if(h.bme_ts?.length){
+      bme_temp=h.temp;bme_hum=h.hum;bme_press=h.press;bme_gasFast=h.gasFast;bme_gasSlow=h.gasSlow;bme_frozen=h.frozen||[];bmeTs=h.bme_ts.map(t=>t*1000);
+      lastBmeSampleTs=Date.now();   // the device just sent its newest 5-min sample
+    }
+    refreshCharts();_wxLast=0;updateWeather();
   }catch(e){}
 }
 
-function exportCSV(){let csv='Timestamp,Pre_PM1,Pre_PM2.5,Pre_PM10,Post_PM1,Post_PM2.5,Post_PM10\n';for(let i=0;i<pmLabels.length;i++)csv+=`${pmLabels[i]},${pre_pm1[i]||''},${pre_pm25[i]||''},${pre_pm10[i]||''},${post_pm1[i]||''},${post_pm25[i]||''},${post_pm10[i]||''}\n`;csv+='\nTimestamp,Temp,Hum,Pressure,Gas_Fast_kOhm,Gas_Slow_kOhm,Frozen\n';for(let i=0;i<bmeLabels.length;i++)csv+=`${bmeLabels[i]},${bme_temp[i]||''},${bme_hum[i]||''},${bme_press[i]||''},${bme_gasFast[i]||''},${bme_gasSlow[i]||''},${bme_frozen[i]||0}\n`;const blob=new Blob([csv],{type:'text/csv'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='airfilter_data.csv';a.click();URL.revokeObjectURL(url);showToast('CSV exported!');}
+function exportCSV(){let csv='Timestamp,Pre_PM1,Pre_PM2.5,Pre_PM10,Post_PM1,Post_PM2.5,Post_PM10\n';const csvT=t=>new Date(t).toLocaleString();for(let i=0;i<pmTs.length;i++)csv+=`${csvT(pmTs[i])},${pre_pm1[i]||''},${pre_pm25[i]||''},${pre_pm10[i]||''},${post_pm1[i]||''},${post_pm25[i]||''},${post_pm10[i]||''}\n`;csv+='\nTimestamp,Temp,Hum,Pressure,Gas_Fast_kOhm,Gas_Slow_kOhm,Frozen\n';for(let i=0;i<bmeTs.length;i++)csv+=`${csvT(bmeTs[i])},${bme_temp[i]||''},${bme_hum[i]||''},${bme_press[i]||''},${bme_gasFast[i]||''},${bme_gasSlow[i]||''},${bme_frozen[i]||0}\n`;const blob=new Blob([csv],{type:'text/csv'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='airfilter_data.csv';a.click();URL.revokeObjectURL(url);showToast('CSV exported!');}
 
 initTimeFormatBtns();
-// Chart.js options (used when online)
-const chartOpts={type:'line',options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{x:{display:true,grid:{color:'rgba(191,175,156,0.4)'},ticks:{color:'#a89080',font:{family:'DM Mono',size:9},maxTicksLimit:6,maxRotation:0}},y:{display:true,grid:{color:'rgba(191,175,156,0.4)'},ticks:{color:'#a89080',font:{family:'DM Mono',size:9}},min:0}}}};
+// ── Charts ───────────────────────────────────────────────────
+// Line charts use a linear x-axis in epoch ms. Ticks sit on round local times
+// and are formatted when drawn, so the 12/24h setting applies straight away
+// and gaps in the data show as gaps instead of being squeezed out.
+const REF_COL='#4f86b0';
+function gridCol(){return isDark?'rgba(62,45,30,0.4)':'rgba(191,175,156,0.4)';}
+function fmtTick(ms,span){
+  const d=new Date(ms);
+  if(span>26*3600e3 && d.getHours()===0 && d.getMinutes()===0) return d.toLocaleDateString([],{month:'short',day:'numeric'});
+  if(timeFormat===12) return d.getMinutes()===0 ? d.toLocaleTimeString([],{hour:'numeric',hour12:true}) : d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',hour12:true});
+  return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
+}
+function fmtFull(ms){const d=new Date(ms);return d.toLocaleDateString([],{weekday:'short'})+' '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',hour12:timeFormat===12});}
+function timeTicks(min,max){
+  const span=max-min,H=3600e3;
+  const step=span<=1.1*H?15*60e3:span<=3.1*H?30*60e3:span<=6.1*H?H:span<=24.1*H?4*H:8*H;
+  const d=new Date(min);d.setHours(0,0,0,0);
+  let t=d.getTime();const out=[];
+  while(t<min) t+=step;
+  for(;t<=max;t+=step) out.push(t);
+  return out;
+}
+// [{x,y}] for one series from `from` onwards, with a break (y:null) wherever
+// samples are further apart than gapMs, so missing data isn't drawn as a slope.
+function toPts(ts,vals,from,gapMs,map){
+  const out=[];let prev=null;
+  for(let i=0;i<ts.length;i++){
+    const t=ts[i],v=vals[i];
+    if(t<from||v==null||isNaN(v)) continue;
+    if(prev!==null&&t-prev>gapMs) out.push({x:prev+1,y:null});
+    out.push({x:t,y:map?map(v):v});prev=t;
+  }
+  return out;
+}
+// Averages points into fixed time buckets for a calmer line.
+function bucketPts(pts,bucketMs,gapMs){
+  const m=new Map();
+  for(const p of pts){if(p.y==null)continue;const k=Math.floor(p.x/bucketMs);const e=m.get(k)||{s:0,n:0};e.s+=p.y;e.n++;m.set(k,e);}
+  const keys=[...m.keys()].sort((a,b)=>a-b);
+  return toPts(keys.map(k=>k*bucketMs+bucketMs/2),keys.map(k=>m.get(k).s/m.get(k).n),-Infinity,gapMs);
+}
+function lineDs(label,color,extra){return Object.assign({label,data:[],borderColor:color,backgroundColor:color,borderWidth:1.5,pointRadius:0,pointHoverRadius:3,tension:0.3,fill:false,spanGaps:false},extra||{});}
+function refDs(label){return lineDs(label,REF_COL,{borderWidth:1.25,borderDash:[5,4]});}
+function lineOpts(y){
+  return {responsive:true,maintainAspectRatio:false,animation:false,
+    interaction:{mode:'nearest',axis:'x',intersect:false},
+    plugins:{legend:{display:false},tooltip:{callbacks:{
+      title:it=>it.length?fmtFull(it[0].parsed.x):'',
+      label:it=>`${it.dataset.label}: ${it.parsed.y==null?'--':+it.parsed.y.toFixed(1)}`}}},
+    scales:{
+      x:{type:'linear',grid:{color:gridCol()},
+        ticks:{color:'#a89080',font:{family:'DM Mono',size:9},maxRotation:0,autoSkip:true,autoSkipPadding:10,
+          callback:function(v){return fmtTick(v,this.max-this.min);}},
+        afterBuildTicks:ax=>{ax.ticks=timeTicks(ax.min,ax.max).map(v=>({value:v}));}},
+      y:Object.assign({grid:{color:gridCol()},ticks:{color:'#a89080',font:{family:'DM Mono',size:9},maxTicksLimit:6}},y||{})
+    }};
+}
 
 // Helpers to build chart objects regardless of which renderer is active
 function _makeOrSvg(canvasId, chartjsConfig, svgDatasets, svgOpts){
@@ -2200,58 +2211,157 @@ function _makeOrSvg(canvasId, chartjsConfig, svgDatasets, svgOpts){
 }
 
 const _charts = true; // always true — either Chart.js or SVG renderer handles it
-
-const chartPre=_makeOrSvg('chartPre',
-  {...chartOpts,data:{labels:[],datasets:[{label:'PM1',data:[],borderColor:'#3d6b2e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false},{label:'PM2.5',data:[],borderColor:'#7a4a1e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false},{label:'PM10',data:[],borderColor:'#a89080',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false}]}},
-  [{data:[],color:'#3d6b2e'},{data:[],color:'#7a4a1e'},{data:[],color:'#a89080'}], {});
-
-const chartPost=_makeOrSvg('chartPost',
-  {...chartOpts,data:{labels:[],datasets:[{label:'PM1',data:[],borderColor:'#3d6b2e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false},{label:'PM2.5',data:[],borderColor:'#7a4a1e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false},{label:'PM10',data:[],borderColor:'#a89080',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false}]}},
-  [{data:[],color:'#3d6b2e'},{data:[],color:'#7a4a1e'},{data:[],color:'#a89080'}], {});
+const PM_COLS=['#3d6b2e','#7a4a1e','#a89080'];
+function pmChart(id,refLabel){
+  return _makeOrSvg(id,
+    {type:'line',data:{datasets:[lineDs('PM1',PM_COLS[0]),lineDs('PM2.5',PM_COLS[1]),lineDs('PM10',PM_COLS[2]),refDs(refLabel)]},options:lineOpts({min:0})},
+    [{data:[],color:PM_COLS[0]},{data:[],color:PM_COLS[1]},{data:[],color:PM_COLS[2]},{data:[],color:REF_COL,dash:'5 4',width:1.25}],{yMin:0});
+}
+// Each PM chart also shows the OTHER sensor's PM2.5 as a dashed blue line, so
+// the two charts can't be mistaken for each other just because both autoscale.
+const chartPre=pmChart('chartPre','Post-filter PM2.5');
+const chartPost=pmChart('chartPost','Pre-filter PM2.5');
 
 const chartTempHum=_makeOrSvg('chartTempHum',
-  {...chartOpts,data:{labels:[],datasets:[{label:'Temp',data:[],borderColor:'#7a4a1e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false},{label:'Hum%',data:[],borderColor:'#3d6b2e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false}]}},
-  [{data:[],color:'#7a4a1e'},{data:[],color:'#3d6b2e'}], {});
+  {type:'line',data:{datasets:[lineDs('Temp','#7a4a1e'),lineDs('Hum %','#3d6b2e')]},options:lineOpts({grace:'5%'})},
+  [{data:[],color:'#7a4a1e'},{data:[],color:'#3d6b2e'}],{});
 
 const chartGas=_makeOrSvg('chartGas',
-  {...chartOpts,data:{labels:[],datasets:[{label:'Now',data:[],borderColor:'#7a4a1e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false},{label:'7-day avg',data:[],borderColor:'#3d6b2e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false,borderDash:[4,3]}]}},
-  [{data:[],color:'#7a4a1e'},{data:[],color:'#3d6b2e'}], {});
+  {type:'line',data:{datasets:[lineDs('Now (kΩ)','#7a4a1e'),lineDs('7-day avg (kΩ)','#3d6b2e',{borderDash:[4,3]})]},options:lineOpts({min:0})},
+  [{data:[],color:'#7a4a1e'},{data:[],color:'#3d6b2e',dash:'4 3'}],{yMin:0});
 
 const chartPress=_makeOrSvg('chartPress',
-  {...chartOpts,data:{labels:[],datasets:[{label:'Pressure',data:[],borderColor:'#7a4a1e',borderWidth:1.5,pointRadius:0,tension:0.3,fill:false}]}},
-  [{data:[],color:'#7a4a1e'}], {});
+  {type:'line',data:{datasets:[lineDs('Pressure','#7a4a1e')]},options:lineOpts({grace:'10%'})},
+  [{data:[],color:'#7a4a1e'}],{});
 
+// Efficiency: one smooth averaged line with a light fill, plus a dotted line
+// at the period's average. No point markers.
 const chartEffToday=_makeOrSvg('chartEffToday',
-  {...chartOpts,data:{labels:[],datasets:[{label:'Eff %',data:[],borderColor:'#7a4a1e',borderWidth:1.5,pointRadius:2,tension:0.3,fill:false}]},options:{...chartOpts.options,scales:{...chartOpts.options.scales,y:{...chartOpts.options.scales.y,min:0,max:100}}}},
-  [{data:[],color:'#7a4a1e'}], {yMin:0,yMax:100});
+  {type:'line',data:{datasets:[
+    lineDs('Efficiency %','#3d6b2e',{borderWidth:2,tension:0.4,fill:'start',backgroundColor:'rgba(61,107,46,0.12)'}),
+    lineDs('Average','#a89080',{borderWidth:1,borderDash:[2,4],tension:0,pointHoverRadius:0})]},
+   options:lineOpts({min:0,max:100})},
+  [{data:[],color:'#3d6b2e',width:2},{data:[],color:'#a89080',dash:'2 4',width:1}],{yMin:0,yMax:100});
 
-const chartEffWeek=window._chartsMissing ? null : new Chart(document.getElementById('chartEffWeek').getContext('2d'),{type:'bar',data:{labels:[],datasets:[{label:'Daily Avg %',data:[],backgroundColor:'rgba(61,107,46,0.6)',borderColor:'#3d6b2e',borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{x:{display:true,grid:{color:'rgba(191,175,156,0.4)'},ticks:{color:'#a89080',font:{family:'DM Mono',size:9}}},y:{display:true,grid:{color:'rgba(191,175,156,0.4)'},ticks:{color:'#a89080',font:{family:'DM Mono',size:9}},min:0,max:100}}}});
+const chartEffWeek=window._chartsMissing ? null : new Chart(document.getElementById('chartEffWeek').getContext('2d'),{type:'bar',data:{labels:[],datasets:[{label:'Daily avg %',data:[],backgroundColor:'rgba(61,107,46,0.6)',borderColor:'#3d6b2e',borderWidth:1,borderRadius:3,maxBarThickness:36}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:it=>`Daily avg: ${it.parsed.y}%`}}},scales:{x:{display:true,grid:{color:gridCol()},ticks:{color:'#a89080',font:{family:'DM Mono',size:9}}},y:{display:true,grid:{color:gridCol()},ticks:{color:'#a89080',font:{family:'DM Mono',size:9}},min:0,max:100}}}});
+
+function setChart(chart,series,xMin,xMax,extra){
+  if(!chart) return; extra=extra||{};
+  if(window._chartsMissing){
+    series.forEach((d,i)=>{if(chart._datasets[i]) chart._datasets[i].data=d;});
+    Object.assign(chart._opts,{xMin,xMax},extra.svg||{});
+    chart.update(); return;
+  }
+  series.forEach((d,i)=>{if(chart.data.datasets[i]) chart.data.datasets[i].data=d;});
+  chart.options.scales.x.min=xMin; chart.options.scales.x.max=xMax;
+  if(extra.y) Object.assign(chart.options.scales.y,extra.y);
+  chart.update('none');
+}
+
+function refreshCharts(){
+  const now=Date.now(),H=3600e3;
+  // PM: 30 s samples, last 1 or 3 h
+  const pFrom=now-pmRange*H, pp=v=>toPts(pmTs,v,pFrom,150e3);
+  const pre25=pp(pre_pm25), post25=pp(post_pm25);
+  setChart(chartPre,[pp(pre_pm1),pre25,pp(pre_pm10),post25.slice()],pFrom,now);
+  setChart(chartPost,[pp(post_pm1),post25,pp(post_pm10),pre25.slice()],pFrom,now);
+  const pmMeta=`Every 30s · last ${pmRange} hr${pmRange>1?'s':''}`;
+  document.getElementById('pmPreMeta').textContent=pmMeta;
+  document.getElementById('pmPostMeta').textContent=pmMeta;
+
+  // BME680: 5 min samples, last 48 h
+  const bFrom=now-48*H, bp=(v,m)=>toPts(bmeTs,v,bFrom,16*60e3,m);
+  setChart(chartTempHum,[bp(bme_temp,f=>isCelsius?+((f-32)*5/9).toFixed(1):f),bp(bme_hum)],bFrom,now);
+  const fr=buildFreezeRanges();
+  if(chartGas) chartGas._freezeRanges=fr;
+  setChart(chartGas,[bp(bme_gasFast),bp(bme_gasSlow)],bFrom,now,{svg:{freeze:fr}});
+  setChart(chartPress,[bp(bme_press,h=>isInHg?+(h*0.02953).toFixed(2):h)],bFrom,now);
+
+  // Efficiency: device stores 5-min averages; 24 h view is averaged to 15 min.
+  const eFrom=now-effRange*H, bucket=(effRange>6?15:5)*60e3;
+  const eff=bucketPts(toPts(effTs,eff_today,eFrom,16*60e3),bucket,bucket*2.5);
+  const ys=eff.filter(p=>p.y!=null).map(p=>p.y);
+  const avg=ys.length?ys.reduce((a,b)=>a+b,0)/ys.length:null;
+  const yMin=ys.length?Math.max(0,Math.floor((Math.min(...ys)-5)/10)*10):0;
+  const avgLine=avg==null?[]:[{x:eFrom,y:avg},{x:now,y:avg}];
+  setChart(chartEffToday,[eff,avgLine],eFrom,now,{y:{min:yMin,max:100},svg:{yMin,yMax:100}});
+  document.getElementById('effMeta').textContent=`${bucket/60e3}-min avg · last ${effRange} hrs`+(avg==null?'':` · avg ${avg.toFixed(0)}%`);
+
+  // Week: the device stamps each day's average just after midnight, so label
+  // it with the day before.
+  if(chartEffWeek){
+    chartEffWeek.data.labels=eff_week_ts.map(t=>new Date(t-H).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}));
+    chartEffWeek.data.datasets[0].data=eff_week.map(v=>+(+v).toFixed(1));
+    chartEffWeek.update('none');
+  }
+}
+
+// ── Weather outlook ──────────────────────────────────────────
+// Zambretti forecaster: sea-level pressure plus its 3-hour trend picks one of
+// 26 forecasts. Indoors is fine: buildings aren't airtight, so indoor pressure
+// follows outdoor pressure. Wind direction and season are not used.
+let _altM=0,_altKnown=false;
+const ZAMB=['Settled fine','Fine weather','Becoming fine','Fine, becoming less settled','Fine, possible showers','Fairly fine, improving','Fairly fine, possible showers early','Fairly fine, showery later','Showery early, improving','Changeable, mending','Fairly fine, showers likely','Rather unsettled, clearing later','Unsettled, probably improving','Showery, bright intervals','Showery, becoming less settled','Changeable, some rain','Unsettled, short fine intervals','Unsettled, rain later','Unsettled, some rain','Mostly very unsettled','Occasional rain, worsening','Rain at times, very unsettled','Rain at frequent intervals','Rain, very unsettled','Stormy, may improve','Stormy, much rain'];
+const Z_FALL=[0,1,3,7,14,17,20,23,25], Z_STEADY=[0,1,4,10,13,15,18,22,23,25], Z_RISE=[0,1,2,5,6,8,9,11,12,16,19,24,25];
+const _mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function seaLevel(p,altM){return p*Math.pow(1-0.0065*altM/288.15,-5.255);}
+// hPa change over the last 3 h: newest samples vs those around 3 h earlier.
+function pressureTrend(){
+  const n=bmeTs.length; if(n<6) return null;
+  const tNow=bmeTs[n-1], target=tNow-3*3600e3, near=[];
+  for(let i=0;i<n;i++) if(Math.abs(bmeTs[i]-target)<=10*60e3) near.push(bme_press[i]);
+  if(!near.length||Date.now()-tNow>20*60e3) return null;
+  return _mean(bme_press.slice(-3))-_mean(near);
+}
+function zambretti(p0,trend){
+  const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+  if(trend<=-1.6) return ZAMB[Z_FALL[cl(Math.round(127-0.12*p0),1,9)-1]];
+  if(trend>=1.6)  return ZAMB[Z_RISE[cl(Math.round(185-0.16*p0),20,32)-20]];
+  return ZAMB[Z_STEADY[cl(Math.round(144-0.13*p0),10,19)-10]];
+}
+let _wxLast=0;
+function updateWeather(pNow){
+  const now=Date.now(); if(pNow!==undefined&&now-_wxLast<10000) return; _wxLast=now;
+  const fc=document.getElementById('wxForecast'); if(!fc) return;
+  const det=document.getElementById('wxDetail'), warn=document.getElementById('wxWarn');
+  const p=(pNow>0)?pNow:bme_press[bme_press.length-1];
+  const altIn=document.getElementById('wxAlt');
+  if(altIn&&_altKnown&&document.activeElement!==altIn&&!altIn.value) altIn.value=document.getElementById('wxAltUnit').value==='ft'?Math.round(_altM*3.281):_altM;
+  if(!(p>0)){fc.textContent='--';det.textContent='Needs the BME680 pressure sensor.';warn.style.display='none';return;}
+  const trend=pressureTrend(), p0=seaLevel(p,_altM);
+  const fmtP=h=>isInHg?(h*0.02953).toFixed(2)+' inHg':h.toFixed(0)+' hPa';
+  if(trend===null){fc.textContent='Collecting data…';det.textContent=`Needs 3 hours of pressure readings · ${fmtP(p0)} at sea level`;warn.style.display='none';return;}
+  const dir=trend<=-1.6?'Falling':trend>=1.6?'Rising':'Steady';
+  const tr=isInHg?(trend*0.02953).toFixed(2)+' inHg':trend.toFixed(1)+' hPa';
+  fc.textContent=zambretti(p0,trend);
+  det.textContent=`${dir} ${trend>0?'+':''}${tr} in 3 h · ${fmtP(p0)} at sea level`;
+  warn.style.display=trend<=-6?'block':'none';
+}
+function saveAlt(){
+  const v=parseFloat(document.getElementById('wxAlt').value);
+  if(isNaN(v)){showToast('Enter your elevation');return;}
+  const m=Math.round(document.getElementById('wxAltUnit').value==='ft'?v/3.281:v);
+  fetch('/weather/alt?m='+m).then(r=>r.json()).then(d=>{
+    if(!d.ok){showToast(d.error||'Error');return;}
+    _altM=d.alt;_wxLast=0;updateWeather();showToast('Elevation saved');
+  }).catch(()=>showToast('Error'));
+}
+function onAltUnit(){const i=document.getElementById('wxAlt');i.value='';_wxLast=0;updateWeather();}
+
 
 loadHistory();
 loadEffHistory();
 liveTick(); // starts the chained setTimeout loop
 
 // ═══════════════════════════════════════════════════════════════
-// UPLOAD INSTRUCTIONS — run from:
-// CD data folder
+// UPLOAD INSTRUCTIONS
+// Easiest: open http://<device>/upload and pick this file. The browser gzips
+// it (index.html.gz, about a quarter of the size) before sending.
+// Or: Device tab → Updates installs the dashboard from a GitHub release.
 //
-// PARTITION: Default 4MB with spiffs (1.2MB APP / 1.5MB SPIFFS)
-// Tools → Partition Scheme → "Default 4MB with spiffs" in Arduino IDE
-//
-// STEP 1 — Full flash erase (only needed after partition scheme change):
-//   python -m esptool --chip esp32c6 --port COM12 --baud 921600 erase_flash
-//
-// STEP 2 — Upload firmware (Arduino IDE):
-//   Sketch → Upload
-//
-// STEP 3 — Build LittleFS image:
-//   "C:\Users\nick\AppData\Local\Arduino15\packages\esp32\tools\mklittlefs\4.0.2-db0513a\mklittlefs.exe" -c . -p 256 -b 4096 -s 1441792 littlefs.bin
-//
-// STEP 4 — Flash LittleFS:
-//   python -m esptool --chip esp32c6 --port COM12 --baud 921600 write-flash 0x290000 littlefs.bin
-//
-// NOTE: Steps 1+2 only needed when changing firmware or partition scheme.
-//       Steps 3+4 only needed when changing index.html or manifest.json.
+// PARTITION (Arduino IDE, USB flash once): Flash Size "8MB (64Mb)",
+// Partition Scheme "8M with spiffs (3MB APP/1.5MB SPIFFS)". Changing the
+// scheme wipes LittleFS, so re-upload this file afterwards.
 // ═══════════════════════════════════════════════════════════════
 </script>
 
