@@ -13,6 +13,10 @@
 #include <esp_task_wdt.h>
 #include <Update.h>
 #include <ArduinoJson.h>
+#include <NetBIOS.h>
+#include <HTTPClient.h>
+#include <HTTPUpdate.h>
+#include <NetworkClientSecure.h>
 
 // ============================================================
 // CONFIG
@@ -20,13 +24,23 @@
 const char* AP_PASS         = "12345678";
 const char* DEVICE_PREFIX   = "Airpure";   // used for both mDNS hostname and AP SSID
 const char* OTA_PASS        = "airfilter2024";
+
+// Firmware version. Bump this before tagging a release: the GitHub workflow
+// refuses to publish a tag that doesn't match it, and the device compares it
+// with the latest release to decide whether an update is available.
+#define FW_VERSION "v7.1.0"
+// Where the device looks for updates: github.com/<this>/releases/latest.
+// The repo must be PUBLIC - a private repo's release files need a login,
+// so the device gets a 404. Forks: change this to your own repo.
+const char* OTA_GITHUB_REPO = "Vlottiz/AirPure";
 const float FILTER_LIFE_HRS = 8760.0f;
 const float FAN_LIFE_HRS    = 40000.0f;
 const int   MAX_SAVED_NETS  = 3;
 const int   MAX_FAIL_COUNT  = 3;
 
 char deviceName[32] = "airfilter";
-char mdnsName[40]   = "airpure-airfilter";
+char mdnsName[40]   = "airpure-airfilter";   // network name in use (mDNS, DHCP, NetBIOS)
+char customHost[32] = "";                    // user-chosen network name; empty = derive from deviceName
 
 #define RESET_PIN 9
 //#define FAKE_DATA
@@ -112,6 +126,19 @@ bool wdtSubscribed = false;
 inline void wdtAdd()    { if (!wdtSubscribed) { esp_task_wdt_add(NULL);    wdtSubscribed = true;  } }
 inline void wdtDelete() { if ( wdtSubscribed) { esp_task_wdt_delete(NULL); wdtSubscribed = false; } }
 inline void wdtReset()  { if ( wdtSubscribed)   esp_task_wdt_reset(); }
+
+// Escapes a string for use inside a JSON "..." value. Wi-Fi names and device
+// names can contain quotes or backslashes, which would otherwise break /data.
+String jsonEsc(const String& in) {
+  String out; out.reserve(in.length() + 4);
+  for (size_t i = 0; i < in.length(); i++) {
+    char c = in[i];
+    if (c == '"' || c == '\\') { out += '\\'; out += c; }
+    else if ((uint8_t)c < 0x20) { char b[7]; snprintf(b, sizeof(b), "\\u%04x", (uint8_t)c); out += b; }
+    else out += c;
+  }
+  return out;
+}
 
 bool startMdns();   // defined further down, used by checkWifi()
 bool mdnsStarted   = false;
@@ -262,7 +289,12 @@ bool tryConnect(const String& ssid, const String& pass, uint32_t timeoutMs = 200
   WiFi.softAPdisconnect(true);
   WiFi.disconnect(true);
   delay(200);
+  // DHCP hostname: what the router lists and, on routers that register client
+  // names in their DNS (ASUS, most dnsmasq-based ones), what http://<name> finds.
+  // Must be set before the station interface starts and before DHCP runs.
+  WiFi.setHostname(mdnsName);
   WiFi.mode(WIFI_STA);
+  WiFi.STA.setHostname(mdnsName);
   delay(200);
   // Modem sleep parks the radio between beacons. Unicast is buffered by the AP,
   // but multicast is not — and mDNS is entirely multicast, so power save makes
@@ -385,6 +417,9 @@ bool startMdns() {
   mdnsFailCount = 0;
   lastMdnsRefresh = millis();
   Serial.printf("mDNS: http://%s.local\n", mdnsName);
+  // NetBIOS: lets Windows resolve the bare name (first 15 characters).
+  NBNS.end();
+  NBNS.begin(mdnsName);
   return true;
 }
 
@@ -401,6 +436,33 @@ String sanitizeMdns(String name) {
   String full = prefix + "-" + out;
   if (full.length() > 38) full = full.substring(0, 38);   // keep inside mdnsName[40]
   return full;
+}
+
+// Cleans a user-chosen network name ("Vlottiz Airpure" -> "vlottiz-airpure").
+// DNS names are case-insensitive, so it is stored lowercase. Returns "" when
+// nothing usable is left or there is no letter (an all-digit name would be
+// read by browsers as an IP address).
+String sanitizeHost(String name) {
+  name.trim(); name.toLowerCase();
+  String out = "";
+  for (char c : name) {
+    if (isalnum((unsigned char)c)) out += c;
+    else if ((c==' '||c=='-'||c=='_'||c=='.') && out.length() && !out.endsWith("-")) out += '-';
+  }
+  while (out.endsWith("-")) out.remove(out.length()-1);
+  if (out.length() > 31) out = out.substring(0, 31);
+  while (out.endsWith("-")) out.remove(out.length()-1);
+  bool hasLetter = false;
+  for (char c : out) if (isalpha((unsigned char)c)) hasLetter = true;
+  return hasLetter ? out : String("");
+}
+
+// One name for everything: mDNS (<name>.local), the DHCP hostname the router
+// sees (so routers that register client names answer http://<name>), NetBIOS
+// (Windows answers http://<name> even when the router doesn't) and ArduinoOTA.
+void applyHostName() {
+  String h = customHost[0] ? String(customHost) : sanitizeMdns(String(deviceName));
+  h.toCharArray(mdnsName, sizeof(mdnsName));
 }
 
 // ============================================================
@@ -1007,9 +1069,327 @@ WebServer server(80);
 
 bool isApMode() { return WiFi.getMode()==WIFI_AP || WiFi.getMode()==WIFI_AP_STA; }
 
+// ============================================================
+// NETWORK NAME  (/hostname?h=VlottizAirpure, empty h = back to default)
+// ============================================================
+uint32_t restartAtMs = 0;   // non-zero: reboot once millis() passes it
+
+void handleHostname() {
+  if (!server.hasArg("h")) { server.send(400,"application/json","{\"error\":\"missing h\"}"); return; }
+  String raw = server.arg("h");
+  String h = sanitizeHost(raw);
+  raw.trim();
+  if (raw.length() && !h.length()) {
+    server.send(400,"application/json","{\"error\":\"use letters, digits and dashes, with at least one letter\"}"); return;
+  }
+  h.toCharArray(customHost, sizeof(customHost));
+  Preferences p; p.begin("airfilter",false); p.putString("host",h); p.end();
+  applyHostName();
+  Serial.printf("Network name -> %s (restarting)\n", mdnsName);
+  String resp="{\"ok\":true,\"host\":\""; resp+=mdnsName; resp+="\",\"restart\":true}";
+  server.send(200,"application/json",resp);
+  // Restart so the router learns the new DHCP hostname on the next lease.
+  restartAtMs = millis() + 1500;
+}
+
+// ============================================================
+// GITHUB OTA
+// Release files (made by .github/workflows/build.yml on a v* tag):
+//   version.txt       the tag, e.g. v7.1.0
+//   airfilter.ino.bin firmware
+//   index.html        matching dashboard
+// ============================================================
+// Root CAs for github.com and its download host. ESP32 checks the server
+// certificate chain against these, so a spoofed server can't push firmware.
+static const char GH_ROOT_CAS[] = R"PEM(
+-----BEGIN CERTIFICATE-----
+MIICjzCCAhWgAwIBAgIQXIuZxVqUxdJxVt7NiYDMJjAKBggqhkjOPQQDAzCBiDEL
+MAkGA1UEBhMCVVMxEzARBgNVBAgTCk5ldyBKZXJzZXkxFDASBgNVBAcTC0plcnNl
+eSBDaXR5MR4wHAYDVQQKExVUaGUgVVNFUlRSVVNUIE5ldHdvcmsxLjAsBgNVBAMT
+JVVTRVJUcnVzdCBFQ0MgQ2VydGlmaWNhdGlvbiBBdXRob3JpdHkwHhcNMTAwMjAx
+MDAwMDAwWhcNMzgwMTE4MjM1OTU5WjCBiDELMAkGA1UEBhMCVVMxEzARBgNVBAgT
+Ck5ldyBKZXJzZXkxFDASBgNVBAcTC0plcnNleSBDaXR5MR4wHAYDVQQKExVUaGUg
+VVNFUlRSVVNUIE5ldHdvcmsxLjAsBgNVBAMTJVVTRVJUcnVzdCBFQ0MgQ2VydGlm
+aWNhdGlvbiBBdXRob3JpdHkwdjAQBgcqhkjOPQIBBgUrgQQAIgNiAAQarFRaqflo
+I+d61SRvU8Za2EurxtW20eZzca7dnNYMYf3boIkDuAUU7FfO7l0/4iGzzvfUinng
+o4N+LZfQYcTxmdwlkWOrfzCjtHDix6EznPO/LlxTsV+zfTJ/ijTjeXmjQjBAMB0G
+A1UdDgQWBBQ64QmG1M8ZwpZ2dEl23OA1xmNjmjAOBgNVHQ8BAf8EBAMCAQYwDwYD
+VR0TAQH/BAUwAwEB/zAKBggqhkjOPQQDAwNoADBlAjA2Z6EWCNzklwBBHU6+4WMB
+zzuqQhFkoJ2UOQIReVx7Hfpkue4WQrO/isIJxOzksU0CMQDpKmFHjFJKS04YcPbW
+RNZu9YO6bVi9JNlWSOrvxKJGgYhqOkbRqZtNyWHa0V1Xahg=
+-----END CERTIFICATE-----
+-----BEGIN CERTIFICATE-----
+MIIF3jCCA8agAwIBAgIQAf1tMPyjylGoG7xkDjUDLTANBgkqhkiG9w0BAQwFADCB
+iDELMAkGA1UEBhMCVVMxEzARBgNVBAgTCk5ldyBKZXJzZXkxFDASBgNVBAcTC0pl
+cnNleSBDaXR5MR4wHAYDVQQKExVUaGUgVVNFUlRSVVNUIE5ldHdvcmsxLjAsBgNV
+BAMTJVVTRVJUcnVzdCBSU0EgQ2VydGlmaWNhdGlvbiBBdXRob3JpdHkwHhcNMTAw
+MjAxMDAwMDAwWhcNMzgwMTE4MjM1OTU5WjCBiDELMAkGA1UEBhMCVVMxEzARBgNV
+BAgTCk5ldyBKZXJzZXkxFDASBgNVBAcTC0plcnNleSBDaXR5MR4wHAYDVQQKExVU
+aGUgVVNFUlRSVVNUIE5ldHdvcmsxLjAsBgNVBAMTJVVTRVJUcnVzdCBSU0EgQ2Vy
+dGlmaWNhdGlvbiBBdXRob3JpdHkwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIK
+AoICAQCAEmUXNg7D2wiz0KxXDXbtzSfTTK1Qg2HiqiBNCS1kCdzOiZ/MPans9s/B
+3PHTsdZ7NygRK0faOca8Ohm0X6a9fZ2jY0K2dvKpOyuR+OJv0OwWIJAJPuLodMkY
+tJHUYmTbf6MG8YgYapAiPLz+E/CHFHv25B+O1ORRxhFnRghRy4YUVD+8M/5+bJz/
+Fp0YvVGONaanZshyZ9shZrHUm3gDwFA66Mzw3LyeTP6vBZY1H1dat//O+T23LLb2
+VN3I5xI6Ta5MirdcmrS3ID3KfyI0rn47aGYBROcBTkZTmzNg95S+UzeQc0PzMsNT
+79uq/nROacdrjGCT3sTHDN/hMq7MkztReJVni+49Vv4M0GkPGw/zJSZrM233bkf6
+c0Plfg6lZrEpfDKEY1WJxA3Bk1QwGROs0303p+tdOmw1XNtB1xLaqUkL39iAigmT
+Yo61Zs8liM2EuLE/pDkP2QKe6xJMlXzzawWpXhaDzLhn4ugTncxbgtNMs+1b/97l
+c6wjOy0AvzVVdAlJ2ElYGn+SNuZRkg7zJn0cTRe8yexDJtC/QV9AqURE9JnnV4ee
+UB9XVKg+/XRjL7FQZQnmWEIuQxpMtPAlR1n6BB6T1CZGSlCBst6+eLf8ZxXhyVeE
+Hg9j1uliutZfVS7qXMYoCAQlObgOK6nyTJccBz8NUvXt7y+CDwIDAQABo0IwQDAd
+BgNVHQ4EFgQUU3m/WqorSs9UgOHYm8Cd8rIDZsswDgYDVR0PAQH/BAQDAgEGMA8G
+A1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQEMBQADggIBAFzUfA3P9wF9QZllDHPF
+Up/L+M+ZBn8b2kMVn54CVVeWFPFSPCeHlCjtHzoBN6J2/FNQwISbxmtOuowhT6KO
+VWKR82kV2LyI48SqC/3vqOlLVSoGIG1VeCkZ7l8wXEskEVX/JJpuXior7gtNn3/3
+ATiUFJVDBwn7YKnuHKsSjKCaXqeYalltiz8I+8jRRa8YFWSQEg9zKC7F4iRO/Fjs
+8PRF/iKz6y+O0tlFYQXBl2+odnKPi4w2r78NBc5xjeambx9spnFixdjQg3IM8WcR
+iQycE0xyNN+81XHfqnHd4blsjDwSXWXavVcStkNr/+XeTWYRUc+ZruwXtuhxkYze
+Sf7dNXGiFSeUHM9h4ya7b6NnJSFd5t0dCy5oGzuCr+yDZ4XUmFF0sbmZgIn/f3gZ
+XHlKYC6SQK5MNyosycdiyA5d9zZbyuAlJQG03RoHnHcAP9Dc1ew91Pq7P8yF1m9/
+qS3fuQL39ZeatTXaw2ewh0qpKJ4jjv9cJ2vhsE/zB+4ALtRZh8tSQZXq9EfX7mRB
+VXyNWQKV3WKdwrnuWih0hKWbt5DHDAff9Yk2dDLWKMGwsAvgnEzDHNb842m1R0aB
+L6KCq9NjRHDEjf8tM7qtj3u1cIiuPhnPQCjY/MiQu12ZIvVS5ljFH4gxQ+6IHdfG
+jjxDah2nGN59PRbxYvnKkKj9
+-----END CERTIFICATE-----
+-----BEGIN CERTIFICATE-----
+MIICOjCCAcGgAwIBAgIQQvLM2htpN0RfFf51KBC49DAKBggqhkjOPQQDAzBfMQsw
+CQYDVQQGEwJHQjEYMBYGA1UEChMPU2VjdGlnbyBMaW1pdGVkMTYwNAYDVQQDEy1T
+ZWN0aWdvIFB1YmxpYyBTZXJ2ZXIgQXV0aGVudGljYXRpb24gUm9vdCBFNDYwHhcN
+MjEwMzIyMDAwMDAwWhcNNDYwMzIxMjM1OTU5WjBfMQswCQYDVQQGEwJHQjEYMBYG
+A1UEChMPU2VjdGlnbyBMaW1pdGVkMTYwNAYDVQQDEy1TZWN0aWdvIFB1YmxpYyBT
+ZXJ2ZXIgQXV0aGVudGljYXRpb24gUm9vdCBFNDYwdjAQBgcqhkjOPQIBBgUrgQQA
+IgNiAAR2+pmpbiDt+dd34wc7qNs9Xzjoq1WmVk/WSOrsfy2qw7LFeeyZYX8QeccC
+WvkEN/U0NSt3zn8gj1KjAIns1aeibVvjS5KToID1AZTc8GgHHs3u/iVStSBDHBv+
+6xnOQ6OjQjBAMB0GA1UdDgQWBBTRItpMWfFLXyY4qp3W7usNw/upYTAOBgNVHQ8B
+Af8EBAMCAYYwDwYDVR0TAQH/BAUwAwEB/zAKBggqhkjOPQQDAwNnADBkAjAn7qRa
+qCG76UeXlImldCBteU/IvZNeWBj7LRoAasm4PdCkT0RHlAFWovgzJQxC36oCMB3q
+4S6ILuH5px0CMk7yn2xVdOOurvulGu7t0vzCAxHrRVxgED1cf5kDW21USAGKcw==
+-----END CERTIFICATE-----
+-----BEGIN CERTIFICATE-----
+MIIFijCCA3KgAwIBAgIQdY39i658BwD6qSWn4cetFDANBgkqhkiG9w0BAQwFADBf
+MQswCQYDVQQGEwJHQjEYMBYGA1UEChMPU2VjdGlnbyBMaW1pdGVkMTYwNAYDVQQD
+Ey1TZWN0aWdvIFB1YmxpYyBTZXJ2ZXIgQXV0aGVudGljYXRpb24gUm9vdCBSNDYw
+HhcNMjEwMzIyMDAwMDAwWhcNNDYwMzIxMjM1OTU5WjBfMQswCQYDVQQGEwJHQjEY
+MBYGA1UEChMPU2VjdGlnbyBMaW1pdGVkMTYwNAYDVQQDEy1TZWN0aWdvIFB1Ymxp
+YyBTZXJ2ZXIgQXV0aGVudGljYXRpb24gUm9vdCBSNDYwggIiMA0GCSqGSIb3DQEB
+AQUAA4ICDwAwggIKAoICAQCTvtU2UnXYASOgHEdCSe5jtrch/cSV1UgrJnwUUxDa
+ef0rty2k1Cz66jLdScK5vQ9IPXtamFSvnl0xdE8H/FAh3aTPaE8bEmNtJZlMKpnz
+SDBh+oF8HqcIStw+KxwfGExxqjWMrfhu6DtK2eWUAtaJhBOqbchPM8xQljeSM9xf
+iOefVNlI8JhD1mb9nxc4Q8UBUQvX4yMPFF1bFOdLvt30yNoDN9HWOaEhUTCDsG3X
+ME6WW5HwcCSrv0WBZEMNvSE6Lzzpng3LILVCJ8zab5vuZDCQOc2TZYEhMbUjUDM3
+IuM47fgxMMxF/mL50V0yeUKH32rMVhlATc6qu/m1dkmU8Sf4kaWD5QazYw6A3OAS
+VYCmO2a0OYctyPDQ0RTp5A1NDvZdV3LFOxxHVp3i1fuBYYzMTYCQNFu31xR13NgE
+SJ/AwSiItOkcyqex8Va3e0lMWeUgFaiEAin6OJRpmkkGj80feRQXEgyDet4fsZfu
++Zd4KKTIRJLpfSYFplhym3kT2BFfrsU4YjRosoYwjviQYZ4ybPUHNs2iTG7sijbt
+8uaZFURww3y8nDnAtOFr94MlI1fZEoDlSfB1D++N6xybVCi0ITz8fAr/73trdf+L
+HaAZBav6+CuBQug4urv7qv094PPK306Xlynt8xhW6aWWrL3DkJiy4Pmi1KZHQ3xt
+zwIDAQABo0IwQDAdBgNVHQ4EFgQUVnNYZJX5khqwEioEYnmhQBWIIUkwDgYDVR0P
+AQH/BAQDAgGGMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQEMBQADggIBAC9c
+mTz8Bl6MlC5w6tIyMY208FHVvArzZJ8HXtXBc2hkeqK5Duj5XYUtqDdFqij0lgVQ
+YKlJfp/imTYpE0RHap1VIDzYm/EDMrraQKFz6oOht0SmDpkBm+S8f74TlH7Kph52
+gDY9hAaLMyZlbcp+nv4fjFg4exqDsQ+8FxG75gbMY/qB8oFM2gsQa6H61SilzwZA
+Fv97fRheORKkU55+MkIQpiGRqRxOF3yEvJ+M0ejf5lG5Nkc/kLnHvALcWxxPDkjB
+JYOcCj+esQMzEhonrPcibCTRAUH4WAP+JWgiH5paPHxsnnVI84HxZmduTILA7rpX
+DhjvLpr3Etiga+kFpaHpaPi8TD8SHkXoUsCjvxInebnMMTzD9joiFgOgyY9mpFui
+TdaBJQbpdqQACj7LzTWb4OE4y2BThihCQRxEV+ioratF4yUQvNs+ZUH7G6aXD+u5
+dHn5HrwdVw1Hr8Mvn4dGp+smWg9WY7ViYG4A++MnESLn/pmPNPW56MORcr3Ywx65
+LvKRRFHQV80MNNVIIb/bE/FmJUNS0nAiNs2fxBx1IK1jcmMGDw4nztJqDby1ORrp
+0XZ60Vzk50lJLVU3aPAaOpg+VBeHVOmmJ1CJeyAvP/+/oYtKR5j/K3tJPsMpRmAY
+QqszKbrAKbkTidOIijlBO8n9pu0f9GBj39ItVQGL
+-----END CERTIFICATE-----
+-----BEGIN CERTIFICATE-----
+MIIDjjCCAnagAwIBAgIQAzrx5qcRqaC7KGSxHQn65TANBgkqhkiG9w0BAQsFADBh
+MQswCQYDVQQGEwJVUzEVMBMGA1UEChMMRGlnaUNlcnQgSW5jMRkwFwYDVQQLExB3
+d3cuZGlnaWNlcnQuY29tMSAwHgYDVQQDExdEaWdpQ2VydCBHbG9iYWwgUm9vdCBH
+MjAeFw0xMzA4MDExMjAwMDBaFw0zODAxMTUxMjAwMDBaMGExCzAJBgNVBAYTAlVT
+MRUwEwYDVQQKEwxEaWdpQ2VydCBJbmMxGTAXBgNVBAsTEHd3dy5kaWdpY2VydC5j
+b20xIDAeBgNVBAMTF0RpZ2lDZXJ0IEdsb2JhbCBSb290IEcyMIIBIjANBgkqhkiG
+9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuzfNNNx7a8myaJCtSnX/RrohCgiN9RlUyfuI
+2/Ou8jqJkTx65qsGGmvPrC3oXgkkRLpimn7Wo6h+4FR1IAWsULecYxpsMNzaHxmx
+1x7e/dfgy5SDN67sH0NO3Xss0r0upS/kqbitOtSZpLYl6ZtrAGCSYP9PIUkY92eQ
+q2EGnI/yuum06ZIya7XzV+hdG82MHauVBJVJ8zUtluNJbd134/tJS7SsVQepj5Wz
+tCO7TG1F8PapspUwtP1MVYwnSlcUfIKdzXOS0xZKBgyMUNGPHgm+F6HmIcr9g+UQ
+vIOlCsRnKPZzFBQ9RnbDhxSJITRNrw9FDKZJobq7nMWxM4MphQIDAQABo0IwQDAP
+BgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIBhjAdBgNVHQ4EFgQUTiJUIBiV
+5uNu5g/6+rkS7QYXjzkwDQYJKoZIhvcNAQELBQADggEBAGBnKJRvDkhj6zHd6mcY
+1Yl9PMWLSn/pvtsrF9+wX3N3KjITOYFnQoQj8kVnNeyIv/iPsGEMNKSuIEyExtv4
+NeF22d+mQrvHRAiGfzZ0JFrabA0UWTW98kndth/Jsw1HKj2ZL7tcu7XUIOGZX1NG
+Fdtom/DzMNU+MeKNhJ7jitralj41E6Vf8PlwUHBHQRFXGU7Aj64GxJUTFy8bJZ91
+8rGOmaFvE7FBcf6IKshPECBV1/MUReXgRPTqh5Uykw7+U0b6LJ3/iyK5S9kJRaTe
+pLiaWN0bfVKfjllDiIGknibVb63dDcY3fe0Dkhvld1927jyNxF1WW6LZZm6zNTfl
+MrY=
+-----END CERTIFICATE-----
+)PEM";
+
+String   ghLatest     = "";      // tag of the latest release, "" = unknown
+String   ghStatus     = "Not checked yet";
+bool     ghAuto       = false;   // install new releases automatically
+bool     ghBusy       = false;
+bool     ghCheckReq   = false, ghInstallReq = false, ghDashReq = false;
+uint32_t ghLastCheckMs = 0;
+bool     ghEverChecked = false;
+#define  GH_FIRST_CHECK_MS  120000UL      // 2 min after boot
+#define  GH_CHECK_EVERY_MS  86400000UL    // then daily
+
+// Compares "v7.1.0" style versions. >0 when a is newer than b.
+int verCmp(const String& a, const String& b) {
+  int x[3]={0,0,0}, y[3]={0,0,0};
+  sscanf(a.c_str()+(a.startsWith("v")||a.startsWith("V")?1:0), "%d.%d.%d", &x[0],&x[1],&x[2]);
+  sscanf(b.c_str()+(b.startsWith("v")||b.startsWith("V")?1:0), "%d.%d.%d", &y[0],&y[1],&y[2]);
+  for (int i=0;i<3;i++) if (x[i]!=y[i]) return x[i]>y[i]?1:-1;
+  return 0;
+}
+bool ghUpdateAvailable() { return ghLatest.length() && verCmp(ghLatest, FW_VERSION) > 0; }
+
+String ghUrl(const String& tag, const char* file) {
+  String u = "https://github.com/"; u += OTA_GITHUB_REPO;
+  if (tag.length()) { u += "/releases/download/"; u += tag; }
+  else               u += "/releases/latest/download";
+  u += "/"; u += file;
+  return u;
+}
+
+// GET over HTTPS (follows GitHub's redirect to its download host).
+// Returns the HTTP code; negative = connection/TLS error.
+int ghFetch(const String& url, String* body, const char* toFile) {
+  NetworkClientSecure client;
+  client.setCACert(GH_ROOT_CAS);
+  client.setTimeout(15);
+  HTTPClient http;
+  http.setFollowRedirects(HTTPC_FORCE_FOLLOW_REDIRECTS);
+  http.setUserAgent(String("AirPure/") + FW_VERSION);
+  http.setTimeout(15000);
+  if (!http.begin(client, url)) return -100;
+  int code = http.GET();
+  if (code == 200) {
+    if (body) *body = http.getString();
+    if (toFile) {
+      File f = LittleFS.open(toFile, "w");
+      int n = f ? http.writeToStream(&f) : -101;
+      if (f) f.close();
+      if (n <= 0) { LittleFS.remove(toFile); code = -102; }
+      else Serial.printf("GitHub: saved %s (%d bytes)\n", toFile, n);
+    }
+  }
+  http.end();
+  return code;
+}
+
+String ghErr(int code) {
+  if (code == 404) return "Not found on GitHub - no release yet, or the repo is private";
+  if (code < 0)    return "Couldn't reach GitHub (" + String(code) + ")";
+  return "GitHub answered HTTP " + String(code);
+}
+
+void ghCheck() {
+  String body;
+  int code = ghFetch(ghUrl("", "version.txt"), &body, nullptr);
+  ghLastCheckMs = millis(); ghEverChecked = true;
+  if (code != 200) {
+    ghStatus = ghErr(code);
+    Serial.printf("GitHub check: %s\n", ghStatus.c_str());
+    ghLastCheckMs = millis() - GH_CHECK_EVERY_MS + 3600000UL;   // try again in an hour
+    return;
+  }
+  body.trim();
+  if (!body.length() || body.length() > 20) { ghStatus = "Bad version.txt in the release"; return; }
+  ghLatest = body;
+  ghStatus = ghUpdateAvailable() ? "Update available: " + ghLatest : "Up to date";
+  Serial.printf("GitHub check: latest %s, running %s\n", ghLatest.c_str(), FW_VERSION);
+}
+
+// Downloads index.html for a tag and swaps it in. Used on its own to restore a
+// missing dashboard, and as part of a firmware install.
+bool ghFetchDashboard(const String& tag, bool swapNow) {
+  int code = ghFetch(ghUrl(tag, "index.html"), nullptr, "/index.html.new");
+  if (code != 200) { ghStatus = "Dashboard download failed: " + ghErr(code); return false; }
+  if (swapNow) { LittleFS.remove("/index.html"); LittleFS.rename("/index.html.new","/index.html"); }
+  return true;
+}
+
+void ghInstall() {
+  if (!ghLatest.length()) ghCheck();
+  if (!ghUpdateAvailable()) { if (ghLatest.length()) ghStatus = "Already up to date"; return; }
+  String tag = ghLatest;
+  Serial.printf("GitHub: installing %s\n", tag.c_str());
+  saveRuntime(); saveVocState(); saveHistory(); saveEffHistory();
+
+  // Dashboard first, kept aside until the firmware is safely written.
+  bool haveDash = ghFetchDashboard(tag, false);
+
+  NetworkClientSecure client;
+  client.setCACert(GH_ROOT_CAS);
+  client.setTimeout(30);
+  httpUpdate.setFollowRedirects(HTTPC_FORCE_FOLLOW_REDIRECTS);
+  httpUpdate.rebootOnUpdate(false);
+  httpUpdate.onProgress([](int cur, int total){
+    static int lastPct = -10;
+    int pct = total > 0 ? (int)(100LL*cur/total) : 0;
+    if (pct >= lastPct + 10 || pct == 100) { Serial.printf("GitHub OTA %d%%\n", pct); lastPct = pct; }
+  });
+  t_httpUpdate_return r = httpUpdate.update(client, ghUrl(tag, "airfilter.ino.bin"), FW_VERSION);
+  if (r != HTTP_UPDATE_OK) {
+    LittleFS.remove("/index.html.new");
+    ghStatus = "Install failed: " + httpUpdate.getLastErrorString();
+    Serial.println(ghStatus);
+    return;
+  }
+  if (haveDash) { LittleFS.remove("/index.html"); LittleFS.rename("/index.html.new","/index.html"); }
+  Serial.println("GitHub OTA done - restarting");
+  delay(500);
+  ESP.restart();
+}
+
+// Runs from loop(). Downloads block the loop (the web server pauses), so the
+// HTTP handlers only set a flag and answer at once.
+void ghTick() {
+  if (!wifiConnected || ghBusy) return;
+  uint32_t now = millis();
+  bool due = ghEverChecked ? (now - ghLastCheckMs >= GH_CHECK_EVERY_MS) : (now >= GH_FIRST_CHECK_MS);
+  if (!(ghCheckReq || ghInstallReq || ghDashReq || due)) return;
+  ghBusy = true;
+  wdtDelete();   // a TLS download can take longer than the watchdog allows
+  if (ghDashReq) {
+    ghDashReq = false;
+    // The dashboard built with this firmware's own release.
+    if (ghFetchDashboard(FW_VERSION, true)) ghStatus = "Dashboard restored";
+  }
+  if (ghCheckReq || due) {
+    ghCheckReq = false;
+    ghCheck();
+    if (ghAuto && ghUpdateAvailable()) ghInstallReq = true;
+  }
+  if (ghInstallReq) { ghInstallReq = false; ghInstall(); }
+  wdtAdd();
+  ghBusy = false;
+}
+
+void ghReply() {
+  String j = "{\"ok\":true,\"busy\":true}";
+  server.send(200, "application/json", j);
+}
+void handleGhCheck()   { ghCheckReq = true;   ghStatus = "Checking..."; ghReply(); }
+void handleGhInstall() { ghInstallReq = true; ghStatus = "Installing... the device restarts when done"; ghReply(); }
+void handleGhAuto() {
+  ghAuto = server.hasArg("v") && server.arg("v") == "1";
+  Preferences p; p.begin("airfilter",false); p.putBool("ghAuto",ghAuto); p.end();
+  server.send(200,"application/json", String("{\"ok\":true,\"auto\":") + (ghAuto?"true":"false") + "}");
+}
+
+
 void handleRoot() {
   File f = LittleFS.open("/index.html","r");
-  if (!f) { server.send(404,"text/plain","Upload index.html"); return; }
+  if (!f) {
+    // No dashboard on the filesystem (first flash, or a partition change wiped it).
+    String pg = "<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width'>"
+      "<title>AirPure</title></head><body style='font-family:sans-serif;max-width:480px;margin:2em auto;padding:0 1em'>"
+      "<h2>AirPure " FW_VERSION "</h2><p>The dashboard file isn't installed.</p>";
+    if (wifiConnected)
+      pg += "<p><a href='/ota/github/dashboard?go=1'>Download it from GitHub</a> (takes ~20 s, then reload)</p>";
+    pg += "<p><a href='/upload'>Upload index.html from this computer</a></p></body></html>";
+    server.send(200,"text/html",pg); return;
+  }
   server.streamFile(f,"text/html"); f.close();
 }
 
@@ -1109,16 +1489,23 @@ void handleData() {
   json += "\"uptime\":";        json += String(now/1000);              json += ",";
   json += "\"ip\":\"";          json += devIp;                         json += "\",";
   json += "\"rssi\":";          json += String(wifiConnected?WiFi.RSSI():0); json += ",";
-  json += "\"name\":\"";        json += String(deviceName);            json += "\",";
+  json += "\"name\":\"";        json += jsonEsc(deviceName);           json += "\",";
   json += "\"mdns\":\"";        json += String(mdnsName);              json += "\",";
-  json += "\"apSsid\":\"";      json += apSSID();                      json += "\",";
+  json += "\"host\":\"";        json += String(customHost);            json += "\",";
+  json += "\"fw\":\"";          json += FW_VERSION;                    json += "\",";
+  json += "\"ghRepo\":\"";      json += OTA_GITHUB_REPO;               json += "\",";
+  json += "\"ghLatest\":\"";    json += ghLatest;                      json += "\",";
+  json += "\"ghStatus\":\"";    json += jsonEsc(ghStatus);                      json += "\",";
+  json += "\"ghUpdate\":";      json += ghUpdateAvailable()?"true":"false"; json += ",";
+  json += "\"ghAuto\":";        json += ghAuto?"true":"false";         json += ",";
+  json += "\"apSsid\":\"";      json += jsonEsc(apSSID());              json += "\",";
   json += "\"apMode\":";        json += apMode     ? "true" : "false"; json += ",";
   json += "\"travelMode\":";    json += travelMode ? "true" : "false"; json += ",";
   json += "\"clients\":";       json += String(clients);               json += ",";
   json += "\"wifiResult\":";    json += String(lastWifiResult);        json += ",";
   json += "\"wifiReason\":";    json += String(lastWifiReason);        json += ",";
   json += "\"connectedSsid\":\"";
-  if (wifiConnected && connectedNetIdx >= 0) json += savedNets[connectedNetIdx].ssid;
+  if (wifiConnected && connectedNetIdx >= 0) json += jsonEsc(savedNets[connectedNetIdx].ssid);
   json += "\",";
   // Filter efficiency trend — linear regression slope on 7-day daily averages (%/day)
   // Requires at least 3 days of data to be meaningful
@@ -1161,7 +1548,7 @@ void handleWifiScan() {
       }
     }
     if (i > 0) json += ",";
-    json += "{\"ssid\":\"";   json += WiFi.SSID(i);
+    json += "{\"ssid\":\"";   json += jsonEsc(WiFi.SSID(i));
     json += "\",\"rssi\":";   json += String(WiFi.RSSI(i));
     json += ",\"secure\":";   json += (WiFi.encryptionType(i)!=WIFI_AUTH_OPEN)?"true":"false";
     json += ",\"saved\":";    json += saved?"true":"false";
@@ -1201,7 +1588,7 @@ void handleWifiForget() {
   String ssid = savedNets[idx].ssid;
   if (wifiConnected && connectedNetIdx==idx) { wifiConnected=false; connectedNetIdx=-1; startAP(); }
   removeNetwork(idx);
-  String resp = "{\"ok\":true,\"ssid\":\""; resp += ssid; resp += "\"}";
+  String resp = "{\"ok\":true,\"ssid\":\""; resp += jsonEsc(ssid); resp += "\"}";
   server.send(200,"application/json",resp);
 }
 
@@ -1210,7 +1597,7 @@ void handleWifiSaved() {
   for (int i = 0; i < savedNetCount; i++) {
     if (i > 0) json += ",";
     json += "{\"idx\":"; json += String(i);
-    json += ",\"ssid\":\""; json += savedNets[i].ssid;
+    json += ",\"ssid\":\""; json += jsonEsc(savedNets[i].ssid);
     json += "\",\"failCount\":"; json += String(savedNets[i].failCount);
     json += "}";
   }
@@ -1399,7 +1786,8 @@ void handleRename() {
   String n=server.arg("name"); n.trim();
   if (n.length()<1||n.length()>31) { server.send(400,"application/json","{\"error\":\"name 1-31 chars\"}"); return; }
   n.toCharArray(deviceName,sizeof(deviceName));
-  String mDns=sanitizeMdns(n); mDns.toCharArray(mdnsName,sizeof(mdnsName));
+  applyHostName();   // a custom network name, if set, is kept
+  String mDns=mdnsName;
   Preferences p; p.begin("airfilter",false); p.putString("name",n); p.end();
   if (wifiConnected) startMdns();
   if (isApMode()) {
@@ -1640,8 +2028,11 @@ void setup() {
   { Preferences p; p.begin("airfilter",true);
     String n=p.getString("name","airfilter");
     n.toCharArray(deviceName,sizeof(deviceName));
-    sanitizeMdns(n).toCharArray(mdnsName,sizeof(mdnsName));
+    p.getString("host","").toCharArray(customHost,sizeof(customHost));
+    ghAuto=p.getBool("ghAuto",false);
+    applyHostName();
     p.end(); }
+  Serial.printf("Firmware %s\n", FW_VERSION);
 
   loadRuntime();
   loadVocState();
@@ -1784,6 +2175,17 @@ void setup() {
   server.on("/ota/firmware",   HTTP_POST, handleOtaFirmwareDone,  handleOtaFirmware);
   server.on("/ota/filesystem", HTTP_POST, handleOtaFilesystemDone,handleOtaFilesystem);
 
+  server.on("/hostname",            handleHostname);
+  server.on("/ota/github/check",    handleGhCheck);
+  server.on("/ota/github/install",  handleGhInstall);
+  server.on("/ota/github/auto",     handleGhAuto);
+  server.on("/ota/github/dashboard",[](){
+    ghDashReq = true; ghStatus = "Downloading dashboard...";
+    if (server.hasArg("go"))   // link on the "no dashboard" page
+      server.send(200,"text/html","<meta http-equiv='refresh' content='25;url=/'>Downloading the dashboard from GitHub... this page reloads in 25 s.");
+    else ghReply();
+  });
+
   server.on("/upload", HTTP_GET, [](){
     server.send(200, "text/html",
       "<form method='POST' action='/upload' enctype='multipart/form-data'>"
@@ -1823,6 +2225,11 @@ void loop() {
   ArduinoOTA.handle();
   checkWifi();
   processPendingConnect();
+  ghTick();
+  if (restartAtMs && (int32_t)(millis() - restartAtMs) >= 0) {
+    saveRuntime(); saveVocState(); saveHistory(); saveEffHistory();
+    ESP.restart();
+  }
 
   // mDNS health check — if it never came up (or died), keep retrying.
   // A healthy responder is left alone; tearing it down is what breaks it.

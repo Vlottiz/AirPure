@@ -922,6 +922,7 @@ input:checked+.switch-slider::before{transform:translateX(18px);}
     <div class="card">
       <div class="section-header"><span class="section-title">Device Info</span></div>
       <div class="health-row"><span class="health-key">Device name</span><span class="health-val" id="infoName">--</span></div>
+      <div class="health-row"><span class="health-key">Firmware</span><span class="health-val" id="infoFw">--</span></div>
       <div class="health-row"><span class="health-key">Uptime</span><span class="health-val" id="infoUptime">--</span></div>
     </div>
     <div class="card">
@@ -932,8 +933,21 @@ input:checked+.switch-slider::before{transform:translateX(18px);}
       </div>
     </div>
     <div class="card">
+      <div class="section-header"><span class="section-title">Network Name</span></div>
+      <p style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.5rem;line-height:1.6;">Open the dashboard by name instead of IP address. Letters, digits and dashes; the device restarts to apply it.</p>
+      <div class="health-row"><span class="health-key">Address</span><span class="health-val" id="hostNow">--</span></div>
+      <div class="health-row"><span class="health-key">Also</span><span class="health-val" id="hostNowLocal">--</span></div>
+      <div class="rename-row">
+        <input class="rename-input" type="text" id="hostInput" placeholder="e.g. VlottizAirpure" maxlength="31" oninput="previewHost()">
+        <button class="action-btn primary-btn" onclick="doHost()">Save</button>
+      </div>
+      <p style="font-size:10px;color:var(--hint);font-family:'DM Mono',monospace;margin-top:6px;line-height:1.6;" id="hostHint"></p>
+      <div style="margin-top:6px;"><button class="action-btn" id="hostResetBtn" style="display:none" onclick="resetHost()">Use default name</button></div>
+      <p style="font-size:10px;color:var(--hint);font-family:'DM Mono',monospace;margin-top:6px;line-height:1.6;">The short address works when your router lists devices by name (ASUS does) and on Windows. The <b>.local</b> one works on iPhone, Mac and most computers. Type <b>http://</b> first, or the browser may search instead.</p>
+    </div>
+    <div class="card">
       <div class="section-header"><span class="section-title">Rename Device</span></div>
-      <p style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.5rem;line-height:1.6;">Sets the dashboard address and hotspot name. Use a different name for each unit so they don't collide on the same network.</p>
+      <p style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.5rem;line-height:1.6;">Sets the hotspot name, and the dashboard address when no Network Name is set above. Use a different name for each unit so they don't collide on the same network.</p>
       <div class="rename-row">
         <input class="rename-input" type="text" id="renameInput" placeholder="e.g. Living Room" maxlength="31" oninput="previewRename()">
         <button class="action-btn primary-btn" onclick="doRename()">Save</button>
@@ -951,9 +965,26 @@ input:checked+.switch-slider::before{transform:translateX(18px);}
       <p style="font-size:10px;color:var(--hint);font-family:'DM Mono',monospace;margin-top:6px;" id="renameHint"></p>
     </div>
     <div class="card">
-      <div class="section-header"><span class="section-title">OTA Update</span></div>
-      <p style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin-bottom:0.75rem;">Update firmware or dashboard HTML without a USB cable.</p>
-      <button class="action-btn" onclick="window.open('/update','_blank')">Open OTA update page ↗</button>
+      <div class="section-header"><span class="section-title">Updates</span></div>
+      <div class="health-row"><span class="health-key">Installed</span><span class="health-val" id="fwNow">--</span></div>
+      <div class="health-row"><span class="health-key">Latest on GitHub</span><span class="health-val" id="fwLatest">--</span></div>
+      <div id="fwStatus" style="font-size:11px;color:var(--hint);font-family:'DM Mono',monospace;margin:8px 0;min-height:16px;line-height:1.6;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="action-btn" onclick="ghCheck()">Check now</button>
+        <button class="action-btn primary-btn" id="fwInstallBtn" style="display:none" onclick="ghInstall()">Install update</button>
+      </div>
+      <div class="travel-row">
+        <div class="travel-label">
+          <span class="travel-title">Install updates automatically</span>
+          <span class="travel-sub">Checks GitHub once a day</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="ghAutoToggle" onchange="setGhAuto(this.checked)">
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+      <p style="font-size:10px;color:var(--hint);font-family:'DM Mono',monospace;line-height:1.6;margin:0.5rem 0;">Or upload a file yourself (no internet needed):</p>
+      <button class="action-btn" onclick="window.open('/update','_blank')">Open manual update page ↗</button>
     </div>
     <div class="card">
       <div class="section-header"><span class="section-title">Factory Reset</span></div>
@@ -1410,7 +1441,7 @@ function updateNetworkTab(d){
   document.getElementById('netSsidVal').textContent=d.connectedSsid||'--';
   document.getElementById('netIpVal').textContent=d.ip;
   document.getElementById('netMdnsRow').style.display=!apMode?'flex':'none';
-  document.getElementById('netMdnsVal').textContent='http://'+d.mdns+'.local';
+  document.getElementById('netMdnsVal').textContent='http://'+d.mdns+'  ·  http://'+d.mdns+'.local';
   document.getElementById('netRssiRow').style.display=!apMode?'flex':'none';
   document.getElementById('netRssiVal').textContent=rssiToLabel(d.rssi);
   document.getElementById('netClientsRow').style.display=apMode?'flex':'none';
@@ -1744,6 +1775,81 @@ function doRename(){
 }
 function confirmRecal(){if(!confirm('Reset VOC baseline, 7-day average and room record?\n\nSensor recalibrates over 24 hours.'))return;fetch('/recal').then(r=>r.json()).then(()=>{showToast('VOC reset');addAlert('VOC baseline reset','info');}).catch(()=>showToast('Error'));}
 function confirmRecordReset(){if(!confirm('Reset room best only?'))return;fetch('/recal/record').then(r=>r.json()).then(()=>{showToast('Room best cleared');addAlert('VOC room best reset','info');}).catch(()=>showToast('Error'));}
+// ── Network name (hostname) ──────────────────────────────────
+// Mirrors firmware sanitizeHost()
+function cleanHost(raw){
+  let out='';
+  for(const c of raw.trim().toLowerCase()){
+    if(/[a-z0-9]/.test(c)) out+=c;
+    else if(/[ \-_.]/.test(c) && out && !out.endsWith('-')) out+='-';
+  }
+  out=out.replace(/-+$/,'').substring(0,31).replace(/-+$/,'');
+  return /[a-z]/.test(out)?out:'';
+}
+function updateHostUI(d){
+  if(!d.mdns) return;
+  document.getElementById('hostNow').textContent='http://'+d.mdns;
+  document.getElementById('hostNowLocal').textContent='http://'+d.mdns+'.local';
+  document.getElementById('hostResetBtn').style.display=d.host?'inline-block':'none';
+}
+function previewHost(){
+  const raw=document.getElementById('hostInput').value, h=cleanHost(raw), el=document.getElementById('hostHint');
+  if(!raw.trim()){el.textContent='';return;}
+  el.textContent=h?('Will be http://'+h+'  and  http://'+h+'.local'+(h.length>15?'  (Windows uses the first 15 characters)':'')):'Needs at least one letter';
+}
+function sendHost(h){
+  fetch('/hostname?h='+encodeURIComponent(h)).then(r=>r.json()).then(d=>{
+    if(!d.ok){showToast(d.error||'Error');return;}
+    addAlert('Network name set to '+d.host,'info');
+    document.getElementById('hostInput').value='';
+    if(currentApMode){document.getElementById('hostHint').textContent='Saved. Restarting…';return;}
+    const u='http://'+d.host+'.local';
+    document.getElementById('hostHint').textContent='Restarting… opening '+u+' in 15 s (or http://'+d.host+')';
+    setTimeout(()=>window.location.href=u,15000);
+  }).catch(()=>showToast('Error'));
+}
+function doHost(){
+  const h=cleanHost(document.getElementById('hostInput').value);
+  if(!h){showToast('Enter a name with at least one letter');return;}
+  if(!confirm('Change the network name to "'+h+'"? The device restarts.'))return;
+  sendHost(h);
+}
+function resetHost(){
+  if(!confirm('Go back to the default name based on the device name? The device restarts.'))return;
+  sendHost('');
+}
+
+// ── Updates from GitHub ──────────────────────────────────────
+let _fwSeen=null,_ghAutoBusy=false;
+function updateFwUI(d){
+  if(!d.fw) return;
+  if(_fwSeen && _fwSeen!==d.fw){showToast('Updated to '+d.fw,4000);addAlert('Firmware updated to '+d.fw,'info');}
+  _fwSeen=d.fw;
+  document.getElementById('fwNow').textContent=d.fw;
+  document.getElementById('infoFw').textContent=d.fw;
+  document.getElementById('fwLatest').textContent=d.ghLatest||'--';
+  document.getElementById('fwStatus').textContent=(d.ghStatus||'')+(d.apMode?' (needs a Wi-Fi connection)':'');
+  const b=document.getElementById('fwInstallBtn');
+  b.style.display=d.ghUpdate?'inline-block':'none';
+  if(d.ghUpdate) b.textContent='Install '+d.ghLatest;
+  if(!_ghAutoBusy) document.getElementById('ghAutoToggle').checked=!!d.ghAuto;
+}
+function ghCheck(){
+  fetch('/ota/github/check').then(()=>{document.getElementById('fwStatus').textContent='Checking…';}).catch(()=>showToast('Error'));
+}
+function ghInstall(){
+  if(!confirm('Download and install the update from GitHub? The device restarts when done (about a minute) and the dashboard reloads.'))return;
+  fetch('/ota/github/install').then(()=>{
+    document.getElementById('fwStatus').textContent='Installing… do not unplug. The page reloads in 90 s.';
+    setTimeout(()=>location.reload(),90000);
+  }).catch(()=>showToast('Error'));
+}
+function setGhAuto(on){
+  _ghAutoBusy=true;
+  fetch('/ota/github/auto?v='+(on?'1':'0')).then(r=>r.json()).then(d=>showToast(d.auto?'Auto-update on':'Auto-update off'))
+    .catch(()=>showToast('Error')).finally(()=>{_ghAutoBusy=false;});
+}
+
 // ── Sensor order (pre/post swap) ─────────────────────────────
 let _pmSwapBusy=false;
 function updatePmSwapUI(swap){
@@ -1974,6 +2080,8 @@ function render(d){
   document.getElementById('totalHrsVal').textContent=fmtHrs(d.totalHrs);document.getElementById('totalHrsVal').className='health-val'+(fap<20?' danger':fap<50?' warn':'');
   document.getElementById('infoName').textContent=d.name;
   document.getElementById('infoUptime').textContent=fmtUptime(d.uptime);
+  updateHostUI(d);
+  updateFwUI(d);
 
   updateNetworkTab(d);
   updateWarmupOverlay(d);

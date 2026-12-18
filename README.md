@@ -17,10 +17,11 @@ Smart air filter monitor built on the **ESP32-C6** with a web dashboard served d
 - History persisted to LittleFS (`/hist_pm.bin`, `/hist_bme.bin`)
 - NTP time sync — all history timestamps are real Unix epoch
 - Spike detection (PM2.5 delta > 50 µg/m³ above rolling average)
+- Updates straight from GitHub releases: Check / Install buttons on the Device tab, optional daily auto-install
 - OTA firmware updates via the Arduino IDE network port or the `/update` web page
 - Browser upload of `index.html` / `manifest.json` to LittleFS at `/upload` (no IDE plugin needed)
 - Software swap of pre/post sensor roles (Device tab, saved across reboots)
-- mDNS — access at `http://airpure-airfilter.local`
+- Custom network name: open the dashboard at e.g. `http://vlottizairpure` or `http://vlottizairpure.local` instead of the IP
 - Built-in Wi-Fi manager: up to 3 saved networks, hotspot + captive-portal fallback,
   and the router's reason for a failed connect shown on the Network tab
 - PWA-ready web dashboard (installable, dark/light theme, 12/24h time)
@@ -57,24 +58,67 @@ Tie all grounds together (12V supply, 5V source, ESP32). Never connect fan TACH 
 
 ## File Structure
 ```
-airfilter.ino       — Main ESP32 firmware
+airfilter.ino                 — Main ESP32 firmware
 data/
-  index.html        — Web dashboard (served via LittleFS)
+  index.html                  — Web dashboard (served via LittleFS)
+.github/workflows/build.yml   — Compile check + release publishing
 ```
 
 ## Setup
 1. Install via Arduino Library Manager: **Adafruit BME680**, **ArduinoJson**
    (WiFi, WebServer, ESPmDNS, DNSServer, LittleFS, ArduinoOTA and Update come with the ESP32 core).
-2. Board: **ESP32C6 Dev Module**. The sketch uses about 97% of the default app partition;
-   if it stops fitting, switch to **Partition Scheme → Minimal SPIFFS (1.9MB APP with OTA)**.
+2. Board: **ESP32C6 Dev Module**, **Flash Size → 8MB (64Mb)**,
+   **Partition Scheme → 8M with spiffs (3MB APP/1.5MB SPIFFS)**.
+   The firmware (about 1.45 MB since GitHub updates were added) no longer fits the default 1.2 MB scheme.
 3. Flash `airfilter.ino` over USB.
+
+> **Coming from v7.0 or older (default partition scheme)?** Changing the partition scheme can only be
+> done over USB, not OTA, and it wipes the LittleFS area: graph history and the uploaded `index.html`.
+> Settings, saved Wi-Fi and runtime hours are kept. After flashing, open the device and use the
+> *Download it from GitHub* / *Upload index.html* link it shows, or re-upload `data/index.html` at `/upload`.
+>
+> The ESP32-C6-DevKitC-1 normally has 8 MB flash (module marked **N8**). On a 4 MB board use
+> **Minimal SPIFFS (1.9MB APP with OTA)** instead, but its 128 KB filesystem is too small for the
+> 137 KB dashboard.
 4. On first boot, join the hotspot **`Airpure-airfilter`** (password `12345678`); the captive
    portal opens the dashboard at `192.168.4.1`. Add your network on the Network tab.
 5. Upload the dashboard: open `http://<device>/upload` and upload `data/index.html`
    (and `manifest.json` if you have one).
 6. Open `http://airpure-airfilter.local`.
 
-### Firmware updates (OTA)
+### Network name
+Device tab → **Network Name**, e.g. `VlottizAirpure`. The device restarts and is then reachable as:
+- `http://vlottizairpure.local` — mDNS; works on iPhone, Mac, Windows 10+, Linux and most Android browsers.
+- `http://vlottizairpure` — the router's DNS (the name is sent as the DHCP hostname; ASUS and other
+  dnsmasq-based routers register it) and NetBIOS on Windows (first 15 characters).
+  Type `http://` in front, or the browser may run a search instead.
+
+Names are lowercase letters, digits and dashes, up to 31 characters. *Use default name* goes back to
+`airpure-<device name>`. Tip: also give the device a DHCP reservation in the router so its IP never changes.
+
+### Updates from GitHub
+The device checks `github.com/Vlottiz/AirPure/releases/latest` two minutes after boot and then daily
+(set by `OTA_GITHUB_REPO` in `airfilter.ino`). The Device tab → **Updates** card shows the installed and
+latest versions, with *Check now*, *Install*, and an *Install automatically* switch (off by default).
+Installing downloads `airfilter.ino.bin` and the matching `index.html` over HTTPS (certificate checked),
+writes the firmware to the spare OTA slot and restarts. If the download fails, nothing changes.
+
+**The repository must be public** for this to work: GitHub only serves a private repo's release files
+to logged-in users, and the device will report *Not found on GitHub*.
+
+To publish a release:
+1. Change `#define FW_VERSION "v7.1.0"` in `airfilter.ino` to the new version and commit it.
+2. Tag it and push the tag:
+   ```bash
+   git tag v7.2.0
+   git push origin v7.2.0
+   ```
+3. The *Build firmware* GitHub Action compiles it and creates the release with
+   `airfilter.ino.bin`, `index.html` and `version.txt`. It fails if the tag and `FW_VERSION` differ.
+
+Every push and pull request is also compiled by the same workflow, as a build check.
+
+### Firmware updates (manual OTA)
 - Arduino IDE: pick the network port for the device.
 - Browser: `http://<device>/update`, password `airfilter2024`. Export the binary with
   **Sketch → Export Compiled Binary** and upload only `airfilter.ino.bin`
@@ -103,5 +147,10 @@ data/
 | `/pm/swap` | GET | Swap pre/post sensor roles (`v=0/1`) |
 | `/upload` | GET/POST | Upload a file to LittleFS |
 | `/update` | GET | OTA firmware/filesystem page |
+| `/hostname` | GET | Set the network name (`h=VlottizAirpure`, empty = default); restarts |
+| `/ota/github/check` | GET | Check GitHub for a newer release |
+| `/ota/github/install` | GET | Download and install the latest release |
+| `/ota/github/auto` | GET | Auto-install on/off (`v=0/1`) |
+| `/ota/github/dashboard` | GET | Re-download `index.html` for the installed version |
 | `/factory/reset` | POST | Full factory reset |
 | `/history/reset` | POST | Clear stored history |

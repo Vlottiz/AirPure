@@ -1,0 +1,70 @@
+# Builds the firmware on every push and pull request (a compile check), and
+# publishes a GitHub release when a version tag is pushed:
+#
+#   1. bump FW_VERSION in airfilter.ino, e.g. "v7.2.0", and commit
+#   2. git tag v7.2.0 && git push origin v7.2.0
+#
+# The release gets airfilter.ino.bin, index.html and version.txt, which the
+# device's "Updates" card downloads.
+name: Build firmware
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  ESP32_CORE: "3.3.13"
+  # The board has 8 MB flash; this matches the partition scheme in the README.
+  FQBN: "esp32:esp32:esp32c6:FlashSize=8M,PartitionScheme=default_8MB"
+  ESP32_INDEX: "https://espressif.github.io/arduino-esp32/package_esp32_index.json"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches FW_VERSION
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          fw=$(sed -n 's/^#define FW_VERSION "\(.*\)"/\1/p' airfilter.ino)
+          echo "FW_VERSION=$fw  tag=${GITHUB_REF_NAME}"
+          [ "$fw" = "${GITHUB_REF_NAME}" ] || { echo "::error::Tag ${GITHUB_REF_NAME} doesn't match FW_VERSION $fw in airfilter.ino"; exit 1; }
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: Install ESP32 core and libraries
+        run: |
+          arduino-cli core update-index --additional-urls "$ESP32_INDEX"
+          arduino-cli core install "esp32:esp32@${ESP32_CORE}" --additional-urls "$ESP32_INDEX"
+          arduino-cli lib install "Adafruit BME680 Library" "ArduinoJson"
+
+      - name: Compile
+        run: |
+          # arduino-cli wants the sketch in a folder with the same name.
+          mkdir -p build/airfilter out
+          cp airfilter.ino build/airfilter/
+          arduino-cli compile --fqbn "$FQBN" --warnings default --output-dir out build/airfilter
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airfilter-firmware
+          path: |
+            out/airfilter.ino.bin
+            data/index.html
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "${GITHUB_REF_NAME}" > version.txt
+          gh release create "${GITHUB_REF_NAME}" \
+            out/airfilter.ino.bin data/index.html version.txt \
+            --title "AirPure ${GITHUB_REF_NAME}" --generate-notes
