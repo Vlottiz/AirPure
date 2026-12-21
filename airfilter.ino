@@ -29,7 +29,7 @@ const char* OTA_PASS        = "airfilter2024";
 // Firmware version. Bump this before tagging a release: the GitHub workflow
 // refuses to publish a tag that doesn't match it, and the device compares it
 // with the latest release to decide whether an update is available.
-#define FW_VERSION "v7.1.1"
+#define FW_VERSION "v7.1.2"
 // Where the device looks for updates: github.com/<this>/releases/latest.
 // The repo must be PUBLIC - a private repo's release files need a login,
 // so the device gets a 404. Forks: change this to your own repo.
@@ -1432,11 +1432,20 @@ void handleRoot() {
 File   fsUploadFile;
 String fsUploadErr;          // "" = last upload saved fine
 size_t fsUploadWritten = 0;
+// Any .html / .htm / .html.gz upload is the dashboard, whatever the browser
+// called it (e.g. "index (4).html" after repeated downloads).
+String uploadPath(String fn) {
+  String l = fn; l.toLowerCase();
+  if (l.endsWith(".html.gz") || l.endsWith(".htm.gz")) return "/index.html.gz";
+  if (l.endsWith(".html") || l.endsWith(".htm")) return "/index.html";
+  if (!fn.startsWith("/")) fn = "/" + fn;
+  return fn;
+}
+
 void handleFsUpload() {
   HTTPUpload& u = server.upload();
   if (u.status == UPLOAD_FILE_START) {
-    String fn = u.filename;
-    if (!fn.startsWith("/")) fn = "/" + fn;
+    String fn = uploadPath(u.filename);
     fsUploadErr = ""; fsUploadWritten = 0;
     if (!fsOk) fsUploadErr = "file storage isn't mounted";
     else {
@@ -1455,7 +1464,7 @@ void handleFsUpload() {
       fsUploadErr = "storage full or failing (" + String(fsUploadWritten) + " of " + String(u.totalSize) + " bytes saved)";
     Serial.printf("Upload done: %u bytes, %u saved %s\n", u.totalSize, (unsigned)fsUploadWritten, fsUploadErr.c_str());
     // Keep only one copy of the dashboard so an old one can't shadow the new.
-    String fn = u.filename; if (!fn.startsWith("/")) fn = "/" + fn;
+    String fn = uploadPath(u.filename);
     if (fn == "/index.html.gz") LittleFS.remove("/index.html");
     if (fn == "/index.html")    LittleFS.remove("/index.html.gz");
   }
@@ -2263,7 +2272,7 @@ void setup() {
       "<p id='s'></p><p><a href='/'>Dashboard</a></p><script>"
       "async function up(){const s=document.getElementById('s');let f=document.getElementById('f').files[0];if(!f)return;"
       "let b=f,n=f.name;if(/\\.html?$/i.test(n)&&window.CompressionStream){"
-      "b=await new Response(f.stream().pipeThrough(new CompressionStream('gzip'))).blob();n+='.gz';}"
+      "b=await new Response(f.stream().pipeThrough(new CompressionStream('gzip'))).blob();n='index.html.gz';}"
       "s.textContent='Uploading '+n+' ('+Math.round(b.size/1024)+' KB)...';"
       "const fd=new FormData();fd.append('f',b,n);"
       "try{const r=await fetch('/upload',{method:'POST',body:fd});s.innerHTML=r.ok?'Uploaded '+n+'. <a href=/>Open dashboard</a>':await r.text();}"
