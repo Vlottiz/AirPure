@@ -17,6 +17,7 @@
 #include <HTTPClient.h>
 #include <HTTPUpdate.h>
 #include <NetworkClientSecure.h>
+#include <esp_flash.h>
 
 // ============================================================
 // CONFIG
@@ -28,7 +29,7 @@ const char* OTA_PASS        = "airfilter2024";
 // Firmware version. Bump this before tagging a release: the GitHub workflow
 // refuses to publish a tag that doesn't match it, and the device compares it
 // with the latest release to decide whether an update is available.
-#define FW_VERSION "v7.1.0"
+#define FW_VERSION "v7.1.1"
 // Where the device looks for updates: github.com/<this>/releases/latest.
 // The repo must be PUBLIC - a private repo's release files need a login,
 // so the device gets a 404. Forks: change this to your own repo.
@@ -1080,6 +1081,20 @@ String ringTs(uint32_t* b, int idx, int count, int maxLen) {
 // ============================================================
 WebServer server(80);
 
+// File storage (LittleFS) status, shown when the dashboard is missing.
+bool     fsOk = false;
+uint32_t flashPhysical = 0;   // real chip size; ESP.getFlashChipSize() is what the IDE was told
+String storageInfo() {
+  String s = "Storage: ";
+  if (fsOk) s += String(LittleFS.usedBytes()/1024) + " KB used of " + String(LittleFS.totalBytes()/1024) + " KB";
+  else      s += "NOT mounted - files can't be saved";
+  s += ". Flash chip: " + String(flashPhysical/1048576) + " MB, firmware built for " + String(ESP.getFlashChipSize()/1048576) + " MB.";
+  if (flashPhysical && flashPhysical < ESP.getFlashChipSize())
+    s += " <b>The chip is smaller than the IDE setting: set Tools &rarr; Flash Size to " + String(flashPhysical/1048576) +
+         "MB and Partition Scheme to \"Minimal SPIFFS (1.9MB APP with OTA/128KB SPIFFS)\", then flash over USB.</b>";
+  return s;
+}
+
 bool isApMode() { return WiFi.getMode()==WIFI_AP || WiFi.getMode()==WIFI_AP_STA; }
 
 // ============================================================
@@ -1407,25 +1422,38 @@ void handleRoot() {
       "<h2>AirPure " FW_VERSION "</h2><p>The dashboard file isn't installed.</p>";
     if (wifiConnected)
       pg += "<p><a href='/ota/github/dashboard?go=1'>Download it from GitHub</a> (takes ~20 s, then reload)</p>";
-    pg += "<p><a href='/upload'>Upload index.html from this computer</a></p></body></html>";
+    pg += "<p><a href='/upload'>Upload index.html from this computer</a></p>";
+    pg += "<p style='color:#666;font-size:13px'>" + storageInfo() + "</p></body></html>";
     server.send(200,"text/html",pg); return;
   }
   server.streamFile(f,"text/html"); f.close();
 }
 
-File fsUploadFile;
+File   fsUploadFile;
+String fsUploadErr;          // "" = last upload saved fine
+size_t fsUploadWritten = 0;
 void handleFsUpload() {
   HTTPUpload& u = server.upload();
   if (u.status == UPLOAD_FILE_START) {
     String fn = u.filename;
     if (!fn.startsWith("/")) fn = "/" + fn;
-    fsUploadFile = LittleFS.open(fn, "w");
-    Serial.printf("Upload start: %s\n", fn.c_str());
+    fsUploadErr = ""; fsUploadWritten = 0;
+    if (!fsOk) fsUploadErr = "file storage isn't mounted";
+    else {
+      fsUploadFile = LittleFS.open(fn, "w");
+      if (!fsUploadFile) fsUploadErr = "couldn't create " + fn;
+    }
+    Serial.printf("Upload start: %s %s\n", fn.c_str(), fsUploadErr.c_str());
   } else if (u.status == UPLOAD_FILE_WRITE) {
-    if (fsUploadFile) fsUploadFile.write(u.buf, u.currentSize);
+    if (fsUploadFile) fsUploadWritten += fsUploadFile.write(u.buf, u.currentSize);
+  } else if (u.status == UPLOAD_FILE_ABORTED) {
+    if (fsUploadFile) fsUploadFile.close();
+    fsUploadErr = "upload was interrupted";
   } else if (u.status == UPLOAD_FILE_END) {
     if (fsUploadFile) fsUploadFile.close();
-    Serial.printf("Upload done: %u bytes\n", u.totalSize);
+    if (!fsUploadErr.length() && fsUploadWritten != u.totalSize)
+      fsUploadErr = "storage full or failing (" + String(fsUploadWritten) + " of " + String(u.totalSize) + " bytes saved)";
+    Serial.printf("Upload done: %u bytes, %u saved %s\n", u.totalSize, (unsigned)fsUploadWritten, fsUploadErr.c_str());
     // Keep only one copy of the dashboard so an old one can't shadow the new.
     String fn = u.filename; if (!fn.startsWith("/")) fn = "/" + fn;
     if (fn == "/index.html.gz") LittleFS.remove("/index.html");
@@ -2064,8 +2092,14 @@ void setup() {
   loadVocState();
   loadWifiConfig();
 
-  if(!LittleFS.begin(true)) Serial.println("LittleFS failed");
-  else Serial.println("LittleFS mounted");
+  esp_flash_get_physical_size(NULL, &flashPhysical);
+  Serial.printf("Flash: chip %u MB, firmware built for %u MB\n",
+    (unsigned)(flashPhysical/1048576), (unsigned)(ESP.getFlashChipSize()/1048576));
+  if (flashPhysical && flashPhysical < ESP.getFlashChipSize())
+    Serial.println("!! Flash chip is smaller than the IDE's Flash Size setting - storage and OTA won't work. Use the 4MB / Minimal SPIFFS scheme.");
+  fsOk = LittleFS.begin(true);
+  if(!fsOk) Serial.println("LittleFS failed");
+  else Serial.printf("LittleFS mounted: %u KB used of %u KB\n", (unsigned)(LittleFS.usedBytes()/1024), (unsigned)(LittleFS.totalBytes()/1024));
   loadHistory();
   loadEffHistory();
 
@@ -2232,11 +2266,12 @@ void setup() {
       "b=await new Response(f.stream().pipeThrough(new CompressionStream('gzip'))).blob();n+='.gz';}"
       "s.textContent='Uploading '+n+' ('+Math.round(b.size/1024)+' KB)...';"
       "const fd=new FormData();fd.append('f',b,n);"
-      "try{const r=await fetch('/upload',{method:'POST',body:fd});s.innerHTML=r.ok?'Uploaded '+n+'. <a href=/>Open dashboard</a>':'Failed: HTTP '+r.status;}"
+      "try{const r=await fetch('/upload',{method:'POST',body:fd});s.innerHTML=r.ok?'Uploaded '+n+'. <a href=/>Open dashboard</a>':await r.text();}"
       "catch(e){s.textContent='Failed: '+e;}}</script>");
   });
   server.on("/upload", HTTP_POST, [](){
-    server.send(200, "text/html", "Uploaded. <a href='/'>Open dashboard</a>");
+    if (fsUploadErr.length()) server.send(500, "text/html", "Not saved: " + fsUploadErr + ". " + storageInfo());
+    else server.send(200, "text/html", "Uploaded. <a href='/'>Open dashboard</a>");
   }, handleFsUpload);
 
   server.onNotFound(handleNotFound);
