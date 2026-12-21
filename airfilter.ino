@@ -29,7 +29,7 @@ const char* OTA_PASS        = "airfilter2024";
 // Firmware version. Bump this before tagging a release: the GitHub workflow
 // refuses to publish a tag that doesn't match it, and the device compares it
 // with the latest release to decide whether an update is available.
-#define FW_VERSION "v7.1.2"
+#define FW_VERSION "v7.1.3"
 // Where the device looks for updates: github.com/<this>/releases/latest.
 // The repo must be PUBLIC - a private repo's release files need a login,
 // so the device gets a 404. Forks: change this to your own repo.
@@ -416,6 +416,10 @@ bool startMdns() {
   // Cast needed: deviceName is char[32], so without it all three
   // addServiceTxt() overloads are an equally good match and it's ambiguous.
   MDNS.addServiceTxt("http", "tcp", "device", (const char*)deviceName);
+  // Re-advertise the Arduino OTA service: MDNS.end() above drops it, and without
+  // it the IDE's network port has no port number and upload fails with
+  // "invalid int value: '{upload.port.properties.port}'".
+  MDNS.enableArduino(3232, true);
   mdnsStarted = true;
   mdnsFailCount = 0;
   lastMdnsRefresh = millis();
